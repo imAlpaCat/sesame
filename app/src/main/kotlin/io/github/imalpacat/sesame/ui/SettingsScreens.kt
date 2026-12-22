@@ -265,7 +265,6 @@ fun ApprovalDialog(approval: Approval, accept: () -> Unit, decline: () -> Unit) 
     text = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (approval.domain != null) {
-                Text(stringResource(R.string.approval_domain, approval.issuer))
                 Text(approval.domain.removePrefix("*."), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(stringResource(R.string.approval_domain_note))
             } else {
@@ -313,7 +312,7 @@ private fun Record(entry: HistoryEntry) {
         Text(clock(entry.wallMillis), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"))
         Column(Modifier.weight(1f)) {
             Text(stringResource(result), style = MaterialTheme.typography.bodyLarge)
-            val detail = entry.problem?.let { stringResource(StatusText.explain(it)) } ?: took.takeIf { largeType() }
+            val detail = entry.problem?.let { stringResource(StatusText.reason(it) ?: StatusText.explain(it)) } ?: took.takeIf { largeType() }
             detail?.let {
                 Text(
                     it,

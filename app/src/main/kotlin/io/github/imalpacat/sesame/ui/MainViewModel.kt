@@ -9,7 +9,6 @@ import io.github.imalpacat.sesame.core.flow.Trigger
 import io.github.imalpacat.sesame.core.portal.PortalTrust
 import io.github.imalpacat.sesame.core.privacy.PhoneNumbers
 import io.github.imalpacat.sesame.core.privacy.Redactor
-import io.github.imalpacat.sesame.core.session.SessionRecord
 import io.github.imalpacat.sesame.core.state.AuthPhase
 import io.github.imalpacat.sesame.core.state.AuthState
 import io.github.imalpacat.sesame.core.state.Problem
@@ -36,7 +35,6 @@ data class UiState(
     val auth: AuthState,
     val onboarded: Boolean,
     val networkName: String?,
-    val session: SessionRecord?,
     val automatic: Boolean,
     val approval: Approval?,
     val maskedPhone: String?,
@@ -51,7 +49,7 @@ data class UiState(
 
 enum class WifiSummary { Off, Disconnected, Captive, Validated, Pending }
 
-data class Approval(val domain: String?, val issuer: String, val fingerprint: String, val trust: PortalTrust)
+data class Approval(val domain: String?, val fingerprint: String, val trust: PortalTrust)
 
 class MainViewModel(private val container: AppContainer) : ViewModel() {
     private val engine = container.engine
@@ -72,10 +70,9 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             auth = auth,
             onboarded = data.onboarded,
             networkName = data.networkName,
-            session = data.ledger.session,
             automatic = data.automatic,
             approval = approval?.let {
-                Approval((it.trust as? PortalTrust.OperatorDomain)?.name, it.identity.issuer, it.identity.sha256, it.trust)
+                Approval((it.trust as? PortalTrust.OperatorDomain)?.name, it.identity.sha256, it.trust)
             },
             maskedPhone = data.sealedPhone?.let(container.vault::open)?.let(Redactor::maskPhone),
             codeAccess = data.codeAccess,

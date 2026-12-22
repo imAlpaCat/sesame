@@ -48,7 +48,7 @@ public sealed interface Outcome {
     public data object AlreadyOnline : Outcome
     public data object SignedIn : Outcome
 
-    /** Online, but not the guest network. Nothing to do. */
+    /** Online, and not known to be the guest network. Nothing to do. */
     public data object OtherNetwork : Outcome
     public data class NeedsApproval(val identity: PortalIdentity, val trust: PortalTrust) : Outcome
     public data class Stopped(val problem: Problem) : Outcome
@@ -162,7 +162,7 @@ public class AuthenticationCoordinator(
     }
 
     private fun otherNetwork(): Outcome {
-        enter(AuthPhase.WaitingForNetwork)
+        enter(AuthPhase.OpenNetwork)
         return Outcome.OtherNetwork
     }
 
