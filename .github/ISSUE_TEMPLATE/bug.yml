@@ -21,5 +21,5 @@ body:
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: 潮信版本 / Tidepass version }
+    attributes: { label: 芝麻版本 / Sesame version }
     validations: { required: true }

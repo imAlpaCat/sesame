@@ -4,7 +4,7 @@
 set -euo pipefail
 device=${1:-emulator-5554}
 [[ $device == emulator-* ]] || { echo "Emulators only"; exit 1; }
-package=io.github.imalpacat.tidepass
+package=io.github.imalpacat.sesame
 guest='【示例机构】访客码:000123, 访客 Wi-Fi 名称:Demo-Guest, 用户名:用户尾号0000的手机号, 本访客码 10 分钟内有效。'
 [[ -n $(adb -s "$device" shell getprop gsm.sim.state | tr -d '\r') ]] || { echo "The emulator has no working SIM"; exit 1; }
 # Gradle removes both packages when its own tests end.

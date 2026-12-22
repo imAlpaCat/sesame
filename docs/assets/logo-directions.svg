@@ -1,12 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-label="三个标志方向">
-  <rect width="960" height="330" fill="#F4F7F7"/>
-  <g fill="#0B4650">
-    <g transform="translate(60 40) scale(1.55)"><path d="M34,49 A20,20 0 0 1 74,49 L74,52.5 C68,60.5 61,61.5 54,55.5 C47,49.5 40,50.5 34,57.5 Z" transform="translate(0 -2)"/><path d="M34,63.5 C40,56.5 47,55.5 54,61.5 C61,67.5 68,66.5 74,58.5 L74,75 A4,4 0 0 1 70,79 L38,79 A4,4 0 0 1 34,75 Z" fill="#2D97A0" transform="translate(0 -2)"/></g>
-    <g transform="translate(312 40) scale(1.55)"><circle cx="54" cy="54" r="26" fill="none" stroke="#0B4650" stroke-width="6" stroke-dasharray="122 42" transform="rotate(-60 54 54)"/><circle cx="67" cy="31" r="6" fill="#2D97A0"/></g>
-    <g transform="translate(564 40) scale(1.55)"><path fill="none" stroke="#0B4650" stroke-width="7" stroke-linecap="round" d="M30,40 C38,30 46,30 54,40 S70,50 78,40"/><path fill="none" stroke="#2D97A0" stroke-width="7" stroke-linecap="round" d="M30,56 C38,46 46,46 54,56 S70,66 78,56"/><path fill="none" stroke="#0B4650" stroke-width="7" stroke-linecap="round" d="M30,72 C38,62 46,62 54,72 S70,82 78,72"/></g>
-    <g transform="translate(94 228) scale(.45)"><path d="M34,49 A20,20 0 0 1 74,49 L74,52.5 C68,60.5 61,61.5 54,55.5 C47,49.5 40,50.5 34,57.5 Z"/><path d="M34,63.5 C40,56.5 47,55.5 54,61.5 C61,67.5 68,66.5 74,58.5 L74,75 A4,4 0 0 1 70,79 L38,79 A4,4 0 0 1 34,75 Z"/></g>
-    <g transform="translate(346 228) scale(.45)"><circle cx="54" cy="54" r="26" fill="none" stroke="#0B4650" stroke-width="6" stroke-dasharray="122 42" transform="rotate(-60 54 54)"/><circle cx="67" cy="31" r="6"/></g>
-    <g transform="translate(598 228) scale(.45)"><path fill="none" stroke="#0B4650" stroke-width="7" stroke-linecap="round" d="M30,40 C38,30 46,30 54,40 S70,50 78,40 M30,56 C38,46 46,46 54,56 S70,66 78,56 M30,72 C38,62 46,62 54,72 S70,82 78,72"/></g>
-  </g>
-  <g font-family="'PingFang SC','MiSans','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="18" fill="#102023"><text x="112" y="222">A 潮门</text><text x="364" y="222">B 日环</text><text x="616" y="222">C 三浪</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" role="img" aria-label="四个标志方向">
+  <rect width="960" height="300" rx="16" fill="#EFEBE4"/>
+  <g transform="translate(50 28) scale(1.3)"><path fill="#1D1B1A" fill-rule="evenodd" d="M34 84V50a20 20 0 0 1 40 0V84ZM52.5 84V31h3V84Z"/></g>
+  <g transform="translate(102 192) scale(.33)"><path fill="#1D1B1A" fill-rule="evenodd" d="M34 84V50a20 20 0 0 1 40 0V84ZM52.5 84V31h3V84Z"/></g>
+  <text x="120" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" fill="#1D1B1A">A 一道门缝</text>
+  <g transform="translate(290 28) scale(1.3)"><path fill="#1D1B1A" fill-rule="evenodd" d="M34 84V50a20 20 0 0 1 40 0V84ZM54 44c8 9 9 26 0 32c-9-6-8-23 0-32Z"/></g>
+  <g transform="translate(342 192) scale(.33)"><path fill="#1D1B1A" fill-rule="evenodd" d="M34 84V50a20 20 0 0 1 40 0V84ZM54 44c8 9 9 26 0 32c-9-6-8-23 0-32Z"/></g>
+  <text x="360" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" fill="#1D1B1A">B 门里一粒芝麻</text>
+  <g transform="translate(530 28) scale(1.3)"><path fill="none" stroke="#1D1B1A" stroke-width="7" stroke-linecap="round" d="M54 24a30 30 0 1 1-26 15"/><circle cx="38" cy="27" r="5" fill="#1D1B1A"/></g>
+  <g transform="translate(582 192) scale(.33)"><path fill="none" stroke="#1D1B1A" stroke-width="7" stroke-linecap="round" d="M54 24a30 30 0 1 1-26 15"/><circle cx="38" cy="27" r="5" fill="#1D1B1A"/></g>
+  <text x="600" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" fill="#1D1B1A">C 日环</text>
+  <g transform="translate(770 28) scale(1.3)"><path fill="#1D1B1A" d="M83 21V54H49.5a16.5 16.5 0 0 1 0-33Z"/><path fill="#1D1B1A" d="M25 54V87H58.5a16.5 16.5 0 0 0 0-33Z"/></g>
+  <g transform="translate(822 192) scale(.33)"><path fill="#1D1B1A" d="M83 21V54H49.5a16.5 16.5 0 0 1 0-33Z"/><path fill="#1D1B1A" d="M25 54V87H58.5a16.5 16.5 0 0 0 0-33Z"/></g>
+  <text x="840" y="268" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" fill="#1D1B1A">D 两扇门</text>
 </svg>

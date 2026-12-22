@@ -42,21 +42,21 @@ jobs:
         run: ./gradlew :core:test :app:lintDebug
       - name: Build and sign
         env:
-          TIDEPASS_KEYSTORE_BASE64: ${{ secrets.TIDEPASS_KEYSTORE_BASE64 }}
-          TIDEPASS_KEYSTORE_PASSWORD: ${{ secrets.TIDEPASS_KEYSTORE_PASSWORD }}
-          TIDEPASS_KEY_ALIAS: ${{ secrets.TIDEPASS_KEY_ALIAS }}
-          TIDEPASS_KEY_PASSWORD: ${{ secrets.TIDEPASS_KEY_PASSWORD }}
-          TIDEPASS_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          SESAME_KEYSTORE_BASE64: ${{ secrets.TIDEPASS_KEYSTORE_BASE64 }}
+          SESAME_KEYSTORE_PASSWORD: ${{ secrets.TIDEPASS_KEYSTORE_PASSWORD }}
+          SESAME_KEY_ALIAS: ${{ secrets.TIDEPASS_KEY_ALIAS }}
+          SESAME_KEY_PASSWORD: ${{ secrets.TIDEPASS_KEY_PASSWORD }}
+          SESAME_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
         run: |
-          printf '%s' "$TIDEPASS_KEYSTORE_BASE64" | base64 -d > "$TIDEPASS_KEYSTORE_FILE"
+          printf '%s' "$SESAME_KEYSTORE_BASE64" | base64 -d > "$SESAME_KEYSTORE_FILE"
           ./gradlew --no-configuration-cache :app:assembleRelease
-          rm -f "$TIDEPASS_KEYSTORE_FILE"
+          rm -f "$SESAME_KEYSTORE_FILE"
       - name: Verify signature, permissions and checksum
         run: |
           mkdir dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/tidepass-$GITHUB_REF_NAME.apk"
-          bash scripts/check-signature.sh "dist/tidepass-$GITHUB_REF_NAME.apk"
-          bash scripts/check-permissions.sh "dist/tidepass-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/sesame-$GITHUB_REF_NAME.apk"
+          bash scripts/check-signature.sh "dist/sesame-$GITHUB_REF_NAME.apk"
+          bash scripts/check-permissions.sh "dist/sesame-$GITHUB_REF_NAME.apk"
           (cd dist && sha256sum ./*.apk > SHA256SUMS)
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -66,4 +66,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           awk -v v="${GITHUB_REF_NAME#v}" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/* --title "Tidepass $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Sesame $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

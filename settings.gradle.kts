@@ -18,5 +18,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "tidepass"
+rootProject.name = "sesame"
 include(":core", ":app")

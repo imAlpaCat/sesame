@@ -16,7 +16,7 @@ style:
   MaxLineLength:
     maxLineLength: 150
   WildcardImport:
-    excludeImports: ['io.github.imalpacat.tidepass.core.state.AuthPhase.*']
+    excludeImports: ['io.github.imalpacat.sesame.core.state.AuthPhase.*', 'android.opengl.GLES30.*']
 complexity:
   LongMethod:
     ignoreAnnotated: ['Composable']

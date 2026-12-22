@@ -21,7 +21,7 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
 
     <application
-        android:name=".TidepassApp"
+        android:name=".SesameApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
@@ -30,7 +30,7 @@
         android:localeConfig="@xml/locales_config"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Tidepass.Starting"
+        android:theme="@style/Theme.Sesame.Starting"
         tools:ignore="UnusedAttribute">
 
         <activity

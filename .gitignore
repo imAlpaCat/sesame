@@ -9,3 +9,5 @@ keystore.properties
 *.iml
 captures/
 /private/
+/docs/design/prototype/banner.html
+/docs/design/prototype/index.html

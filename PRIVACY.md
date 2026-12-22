@@ -2,7 +2,7 @@
 
 [English](#privacy)
 
-潮信没有服务器、账号、广告和统计。你的资料只在这台手机和你的访客网络之间流动。
+芝麻没有服务器、账号、广告和统计。你的资料只在这台手机和你的访客网络之间流动。
 
 **保存在手机上的内容**
 
@@ -36,7 +36,7 @@
 
 ## Privacy
 
-Tidepass has no server, account, ads or analytics. Your data moves only between this phone and your guest network.
+Sesame has no server, account, ads or analytics. Your data moves only between this phone and your guest network.
 
 **Kept on the phone:** your number, encrypted with a non-exportable Android Keystore key; the operator domain of the sign-in page; salted hashes that identify the network; sign-in times and the last 60 results. None of it is backed up. “Erase personal data” deletes everything and destroys the key.
 

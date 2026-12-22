@@ -4,7 +4,7 @@
 set -euo pipefail
 device=${1:-emulator-5554}
 [[ $device == emulator-* ]] || { echo "Emulators only"; exit 1; }
-package=io.github.imalpacat.tidepass.debug
+package=io.github.imalpacat.sesame.debug
 run() { adb -s "$device" shell "$@"; }
 python=python3
 "$python" -c "" 2> /dev/null || python=python
@@ -39,7 +39,7 @@ run settings put global captive_portal_https_url https://10.0.2.2:18099/generate
 run svc wifi disable
 sleep 2
 run svc wifi enable
-runs() { adb -s "$device" logcat -d -s 'Tidepass:*' | grep -c 'run: Automatic' || true; }
+runs() { adb -s "$device" logcat -d -s 'Sesame:*' | grep -c 'run: Automatic' || true; }
 for _ in $(seq 1 20); do [ "$(runs)" -gt 0 ] && break; sleep 1; done
 sleep 12
 count=$(runs)
