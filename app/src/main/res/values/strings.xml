@@ -162,7 +162,7 @@
     <string name="background_battery">省电策略</string>
     <string name="background_battery_body">选择“无限制”。潮信一天只运行几次。</string>
     <string name="background_sms">通知类短信</string>
-    <string name="background_sms_body">全自动模式需要。在权限管理里允许读取“通知类短信”，否则收不到验证码。</string>
+    <string name="background_sms_body">用全自动时建议打开。在权限管理里允许读取“通知类短信”，避免系统拦下验证码。</string>
     <string name="background_force_stop">如果在系统设置里“强行停止”了潮信，它要等你再次打开才会工作。这是 Android 的规定。</string>
     <string name="history_empty">还没有记录</string>
     <string name="history_signed_in">登录成功</string>

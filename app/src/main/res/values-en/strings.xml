@@ -162,7 +162,7 @@
     <string name="background_battery">Battery saver</string>
     <string name="background_battery_body">Choose “No restrictions”. Tidepass runs a few times a day.</string>
     <string name="background_sms">Service texts</string>
-    <string name="background_sms_body">Needed for hands-free. Allow “Service SMS” in permissions, or codes won’t arrive.</string>
+    <string name="background_sms_body">Recommended for hands-free. Allow “Service SMS” in permissions so the system doesn’t withhold codes.</string>
     <string name="background_force_stop">If you force-stop Tidepass in system settings, it stays off until you open it again. Android requires this.</string>
     <string name="history_empty">Nothing yet</string>
     <string name="history_signed_in">Signed in</string>

@@ -63,7 +63,7 @@ By default HyperOS stops apps from being woken in the background, so Tidepass wo
 
 1. **Autostart**: on.
 2. **Battery saver**: No restrictions.
-3. **Service SMS**: allowed, if you use hands-free mode. Otherwise the system withholds the code.
+3. **Service SMS**: best allowed if you use hands-free mode. The system may otherwise withhold the code.
 
 ## Supported networks
 
