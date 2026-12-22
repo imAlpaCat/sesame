@@ -115,7 +115,11 @@ class AppContainer(private val context: Context) {
     fun restoreBackgroundWork() {
         scope.launch {
             val data = store.current()
-            if (data.onboarded && data.automatic) scheduler.enable() else scheduler.disable()
+            if (data.onboarded && data.automatic) {
+                scheduler.enable(SessionEstimator.remainingMillis(data.ledger.session, clock.now()))
+            } else {
+                scheduler.disable()
+            }
         }
     }
 }

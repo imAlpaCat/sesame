@@ -33,8 +33,11 @@ class BackgroundScheduler(private val context: Context) {
     private val work get() = WorkManager.getInstance(context)
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
-    fun enable() {
+    /** Safe to repeat: whatever is already planned, or running right now, stays as it is. */
+    fun enable(sessionRemainingMillis: Long?) {
         armNetworkWatch()
+        // Switching automatic sign-in off dropped this check, so switching it on has to bring it back.
+        NextCheck.whenSessionEnds(sessionRemainingMillis)?.let { check(it, ExistingWorkPolicy.KEEP) }
         work.enqueueUniquePeriodicWork(
             PERIODIC,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -66,15 +69,15 @@ class BackgroundScheduler(private val context: Context) {
     fun apply(next: NextCheck) {
         if (next.watch) armNetworkWatch()
         val delay = next.delayMillis
-        if (delay == null) {
-            work.cancelUniqueWork(NEXT)
-        } else {
-            work.enqueueUniqueWork(
-                NEXT,
-                ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<SignInWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build()
-            )
-        }
+        if (delay == null) work.cancelUniqueWork(NEXT) else check(delay, ExistingWorkPolicy.REPLACE)
+    }
+
+    private fun check(delayMillis: Long, policy: ExistingWorkPolicy) {
+        work.enqueueUniqueWork(
+            NEXT,
+            policy,
+            OneTimeWorkRequestBuilder<SignInWorker>().setInitialDelay(delayMillis, TimeUnit.MILLISECONDS).build()
+        )
     }
 
     /**
@@ -112,11 +115,11 @@ class BackgroundScheduler(private val context: Context) {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
     )
 
-    private companion object {
-        const val PERIODIC = "periodic-check"
-        const val NEXT = "next-check"
-        const val HOLD = "sign-in"
-        const val SLOTS = 16
+    companion object {
+        internal const val NEXT = "next-check"
+        private const val PERIODIC = "periodic-check"
+        private const val HOLD = "sign-in"
+        private const val SLOTS = 16
     }
 }
 
