@@ -21,7 +21,17 @@
 
 </div>
 
-@@SHOTS_ZH@@
+<p align="center">
+  <img src="./docs/assets/screenshots/zh-online.png" width="23%" alt="首页：可以正常上网，还剩约 18 小时">
+  <img src="./docs/assets/screenshots/zh-code.png" width="23%" alt="等待验证码短信">
+  <img src="./docs/assets/screenshots/zh-settings.png" width="23%" alt="设置">
+  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="深色模式">
+</p>
+
+<p align="center"><sub>应用实际界面，内容为示例数据。</sub></p>
+
+> [!NOTE]
+> 首个正式版还在真机验证中，暂时没有可下载的 APK。想先试用可以[自行构建](#构建)。
 
 ## 它解决什么问题
 
@@ -30,7 +40,7 @@
 - **已经能上网时，什么都不做。** 只检查这个 Wi-Fi 本身。手机同时开着移动数据，也不会误判。
 - **需要登录时，从头做到尾。** 只有从访客 Wi-Fi 真正访问到互联网，才会告诉你“登录好了”。
 - **不会乱发短信。** 应用被系统杀掉后重启，会继续等上一条验证码，而不是再申请一条。
-- **不常驻、不轮询。** 由系统在需要时唤醒。
+- **不常驻。** 由系统在需要时唤醒，另外每 2 小时简短检查一次，防止漏掉。
 - **资料留在手机上。** 没有服务器、账号和统计，也不需要定位权限。详见[隐私说明](./PRIVACY.md)。
 
 ## 快速开始
@@ -57,7 +67,13 @@ HyperOS 默认不允许应用被后台唤醒，不改设置就只能在打开应
 
 ## 支持哪些网络
 
-@@COMPAT_ZH@@
+| 环境 | 状态 |
+| --- | --- |
+| Xiaomi（22127RK46C），Android 16，HyperOS 3 | 前台登录已在真实访客 Wi-Fi 上验证；锁屏和后台自动登录待验证 |
+| Android 16 模拟器 | 界面和后台唤醒测试通过 |
+| Android 12 至 15，其他品牌 | 应当可用，没有在真机上验证 |
+
+逐项结果见[测试报告](./docs/testing/README.md)。
 
 潮信目前认识一种登录页：地址中带有 `/inac/guest-wifi-login.html`、用短信验证码登录的访客门户。遇到不认识的登录页，它不会做任何操作。需要填写邀请人的门户也不支持。
 

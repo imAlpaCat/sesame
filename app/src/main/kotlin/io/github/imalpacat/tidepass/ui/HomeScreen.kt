@@ -145,7 +145,7 @@ private fun explanation(state: UiState): String {
     if (problem != null) return stringResource(StatusText.explain(problem))
     val remaining = state.sessionRemainingMillis
     if (state.auth.phase.isOnline && remaining != null && remaining > 0) {
-        return stringResource(StatusText.detail(state.auth.phase)) + " " + stringResource(R.string.remaining_left, duration(remaining))
+        return stringResource(R.string.remaining_left, stringResource(StatusText.detail(state.auth.phase)), duration(remaining))
     }
     return stringResource(StatusText.detail(state.auth.phase))
 }

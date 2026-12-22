@@ -12,4 +12,4 @@ Please use [private vulnerability reporting](https://github.com/imAlpaCat/tidepa
 - 例外只有一种：用户明确确认后，为一个登录页接受一张指定的证书。
 - 手机号和验证码只会发往确认过的机构域名，或证书已被确认的那个登录页及它指定的、能通过标准校验的网关。
 - 验证码对象的 `toString()` 不含内容；诊断信息写入前先脱敏，有测试覆盖。
-- 发布版本使用同一张签名证书，指纹见 [`scripts/release-certificate.sha256`](scripts/release-certificate.sha256)。
+- 发布版本使用同一张签名证书，指纹会随首个正式版写入 `scripts/release-certificate.sha256`。

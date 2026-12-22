@@ -21,7 +21,17 @@ It enters your number, handles the code, signs in, and checks that you’re real
 
 </div>
 
-@@SHOTS_EN@@
+<p align="center">
+  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online, about 18 hours left">
+  <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Waiting for the code">
+  <img src="./docs/assets/screenshots/en-settings.png" width="23%" alt="Settings">
+  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Dark theme, Chinese">
+</p>
+
+<p align="center"><sub>The real app, showing sample data.</sub></p>
+
+> [!NOTE]
+> The first release is still being verified on hardware, so there is no APK to download yet. You can [build it yourself](#building).
 
 ## Why
 
@@ -30,7 +40,7 @@ Some offices ask guests to sign in to Wi-Fi every 24 hours: tap the notification
 - **Silent when you’re online.** It tests the guest Wi-Fi itself, so mobile data can’t fool it.
 - **Start to finish when you’re not.** It reports success only after reaching the internet through the guest Wi-Fi.
 - **No stray texts.** If the system kills the app mid-way, it waits for the code already requested instead of asking for another.
-- **Not resident, no polling.** The system wakes it when there is something to do.
+- **Not resident.** The system wakes it when there is something to do, plus one brief check every two hours as a safety net.
 - **Local.** No server, account or analytics, and no location permission. See [Privacy](./PRIVACY.md#privacy).
 
 ## Quick start
@@ -57,7 +67,13 @@ By default HyperOS stops apps from being woken in the background, so Tidepass wo
 
 ## Supported networks
 
-@@COMPAT_EN@@
+| Environment | Status |
+| --- | --- |
+| Xiaomi (22127RK46C), Android 16, HyperOS 3 | Foreground sign-in verified on a real guest network; locked-screen and background sign-in not yet |
+| Android 16 emulator | UI and background wake-up tests pass |
+| Android 12–15, other brands | Expected to work, not verified on hardware |
+
+Item by item: [test report](./docs/testing/README.md) (in Chinese).
 
 Tidepass currently knows one kind of sign-in page: guest portals served from `/inac/guest-wifi-login.html` that use a text-message code. It leaves unknown pages alone. Portals that require an inviter are not supported.
 

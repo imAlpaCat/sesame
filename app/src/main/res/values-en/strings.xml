@@ -91,7 +91,7 @@
     <string name="code_invalid">Enter the digits from the text</string>
     <string name="remaining_hours">about %1$d h</string>
     <string name="remaining_minutes">about %1$d min</string>
-    <string name="remaining_left">%1$s left</string>
+    <string name="remaining_left">%1$s You have %2$s left.</string>
     <string name="gauge_description">%1$s of the session left</string>
     <string name="approval_title">Is this your guest network?</string>
     <string name="approval_domain">The page belongs to the organisation below. Certificate issued by %1$s:</string>
@@ -156,7 +156,7 @@
     <string name="settings_erase_body">Your number, the confirmed page and the history are deleted and you start over. This can’t be undone.</string>
     <string name="settings_erase_confirm">Erase</string>
     <string name="background_title">Let Tidepass work in the background</string>
-    <string name="background_body">Tidepass doesn’t stay resident or poll. The system wakes it when the guest Wi-Fi asks for sign-in or the session is ending. Xiaomi phones block that by default, so two settings are needed.</string>
+    <string name="background_body">Tidepass doesn’t stay resident. The system wakes it when the guest Wi-Fi asks for sign-in or the session ends, plus one brief check every two hours. Xiaomi phones block that by default, so two settings are needed.</string>
     <string name="background_autostart">Autostart</string>
     <string name="background_autostart_body">Lets the system wake Tidepass when it isn’t open.</string>
     <string name="background_battery">Battery saver</string>

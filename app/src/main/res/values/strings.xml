@@ -91,7 +91,7 @@
     <string name="code_invalid">请输入短信里的数字</string>
     <string name="remaining_hours">约 %1$d 小时</string>
     <string name="remaining_minutes">约 %1$d 分钟</string>
-    <string name="remaining_left">还剩%1$s</string>
+    <string name="remaining_left">%1$s还剩%2$s。</string>
     <string name="gauge_description">登录有效期还剩%1$s</string>
     <string name="approval_title">这是你的访客网络吗？</string>
     <string name="approval_domain">登录页由下面的机构提供，证书由 %1$s 签发：</string>
@@ -156,7 +156,7 @@
     <string name="settings_erase_body">手机号、已确认的登录页、登录记录都会删除，需要重新设置。此操作无法撤销。</string>
     <string name="settings_erase_confirm">清除</string>
     <string name="background_title">让潮信在后台工作</string>
-    <string name="background_body">潮信不常驻，也不轮询。只有访客 Wi-Fi 要求登录，或登录快到期时，系统才会唤醒它。小米手机默认会拦截这种唤醒，需要打开下面两项。</string>
+    <string name="background_body">潮信不常驻。访客 Wi-Fi 要求登录、登录到期时，系统会唤醒它；另外每 2 小时简短检查一次。小米手机默认会拦截这种唤醒，需要打开下面两项。</string>
     <string name="background_autostart">自启动</string>
     <string name="background_autostart_body">允许系统在应用没打开时唤醒潮信。</string>
     <string name="background_battery">省电策略</string>

@@ -37,6 +37,8 @@ fun TideGauge(level: Float, moving: Boolean, description: String?, modifier: Mod
     val water = MaterialTheme.tide.water
     val deep = MaterialTheme.tide.waterDeep
     Canvas(modifier.semantics { description?.let { contentDescription = it } }) {
+        // Squeezed to a sliver, waves would only look like a glitch.
+        if (size.height < 32.dp.toPx()) return@Canvas
         val calm = 5.dp.toPx()
         drawPath(wave(shown, phase.value, calm * 1.6f, 0.8f, 0.35f), water)
         drawPath(wave(shown - 0.07f, phase.value, calm, 1.1f, 0f), deep)
