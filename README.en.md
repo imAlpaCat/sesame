@@ -6,17 +6,17 @@
 It enters your number, handles the code, signs in, and checks that you’re really online.</p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><strong>Download APK</strong></a> ·
+  <a href="https://github.com/imAlpaCat/sesame/releases/latest"><strong>Download APK</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#xiaomi--hyperos">Xiaomi setup</a> ·
   <a href="./README.md">简体中文</a>
 </p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
-  <a href="https://github.com/imAlpaCat/tidepass/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/tidepass/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
+  <a href="https://github.com/imAlpaCat/sesame/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/sesame?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
+  <a href="https://github.com/imAlpaCat/sesame/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/sesame/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-338548?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 12+">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/tidepass?label=License&amp;style=flat-square" alt="License"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/sesame?label=License&amp;style=flat-square" alt="License"></a>
 </p>
 
 </div>
@@ -51,7 +51,7 @@ The picture is computed live on the phone. Once finished it stops completely and
 
 ## Quick start
 
-1. Install the APK from [Releases](https://github.com/imAlpaCat/tidepass/releases/latest). Android 12 or later.
+1. Install the APK from [Releases](https://github.com/imAlpaCat/sesame/releases/latest). Android 12 or later.
 2. Enter your own phone number and choose how codes are filled in:
 
    | Mode | Works in your pocket | SMS permission |
@@ -136,8 +136,8 @@ No. It does what you would do on the page by hand, for networks you may use and 
 JDK 21 and Android SDK 37.2.
 
 ```sh
-git clone https://github.com/imAlpaCat/tidepass.git
-cd tidepass
+git clone https://github.com/imAlpaCat/sesame.git
+cd sesame
 ./gradlew :core:test :app:assembleDebug
 ```
 

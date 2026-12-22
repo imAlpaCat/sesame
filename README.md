@@ -6,17 +6,17 @@
 自动填手机号、收验证码、登录，并确认真的能上网。</p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><strong>下载 APK</strong></a> ·
+  <a href="https://github.com/imAlpaCat/sesame/releases/latest"><strong>下载 APK</strong></a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#小米--hyperos-设置">小米设置</a> ·
   <a href="./README.en.md">English</a>
 </p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
-  <a href="https://github.com/imAlpaCat/tidepass/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/tidepass/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
+  <a href="https://github.com/imAlpaCat/sesame/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/sesame?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
+  <a href="https://github.com/imAlpaCat/sesame/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/sesame/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-338548?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 12+">
-  <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/tidepass?label=License&amp;style=flat-square" alt="License"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/sesame?label=License&amp;style=flat-square" alt="License"></a>
 </p>
 
 </div>
@@ -51,7 +51,7 @@
 
 ## 快速开始
 
-1. 在 [Releases](https://github.com/imAlpaCat/tidepass/releases/latest) 下载 APK 并安装。需要 Android 12 或更高版本。
+1. 在 [Releases](https://github.com/imAlpaCat/sesame/releases/latest) 下载 APK 并安装。需要 Android 12 或更高版本。
 2. 填写本人手机号，选择验证码的填写方式：
 
    | 方式 | 手机在口袋里能登录吗 | 需要短信权限吗 |
@@ -141,8 +141,8 @@ Android 规定，被强行停止的应用在再次打开之前收不到任何系
 需要 JDK 21 和 Android SDK 37.2。
 
 ```sh
-git clone https://github.com/imAlpaCat/tidepass.git
-cd tidepass
+git clone https://github.com/imAlpaCat/sesame.git
+cd sesame
 ./gradlew :core:test :app:assembleDebug
 ```
 

@@ -1,10 +1,10 @@
 # 安全
 
-请通过 [GitHub 私密漏洞报告](https://github.com/imAlpaCat/tidepass/security/advisories/new)告诉我们，不要发公开 issue。请不要附上真实的手机号、验证码、短信或内网地址。一般会在一周内回复。
+请通过 [GitHub 私密漏洞报告](https://github.com/imAlpaCat/sesame/security/advisories/new)告诉我们，不要发公开 issue。请不要附上真实的手机号、验证码、短信或内网地址。一般会在一周内回复。
 
 只有最新版本会收到安全更新。
 
-Please use [private vulnerability reporting](https://github.com/imAlpaCat/tidepass/security/advisories/new) rather than a public issue, and leave out real phone numbers, codes, messages and internal addresses. Expect a reply within a week. Only the latest release receives fixes.
+Please use [private vulnerability reporting](https://github.com/imAlpaCat/sesame/security/advisories/new) rather than a public issue, and leave out real phone numbers, codes, messages and internal addresses. Expect a reply within a week. Only the latest release receives fixes.
 
 ## 设计上的保证 / Guarantees
 

@@ -32,7 +32,7 @@ android {
         targetSdk = 36
         versionCode = versionMajor * 10_000 + versionMinor * 100 + versionPatch
         versionName = "$versionMajor.$versionMinor.$versionPatch"
-        buildConfigField("String", "SOURCE_URL", "\"https://github.com/imAlpaCat/tidepass\"")
+        buildConfigField("String", "SOURCE_URL", "\"https://github.com/imAlpaCat/sesame\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         androidResources.localeFilters += listOf("zh-rCN", "en")
     }
