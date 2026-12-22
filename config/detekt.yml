@@ -1,0 +1,32 @@
+# Only the places where the defaults do not fit; everything else is stock detekt.
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+  MatchingDeclarationName:
+    active: false # Small related declarations share a file.
+style:
+  MagicNumber:
+    active: false # Colours, sizes and durations are named where a name adds something.
+  ThrowsCount:
+    active: false # Each protocol failure has its own reason.
+  ReturnCount:
+    active: false # Guard clauses read better than nesting.
+  MaxLineLength:
+    maxLineLength: 150
+  WildcardImport:
+    excludeImports: ['io.github.imalpacat.tidepass.core.state.AuthPhase.*']
+complexity:
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+    ignoreAnnotated: ['Composable']
+exceptions:
+  SwallowedException:
+    active: false # Expected failures are turned into states; each catch says which.

@@ -1,0 +1,47 @@
+# 隐私说明
+
+[English](#privacy)
+
+潮信没有服务器、账号、广告和统计。你的资料只在这台手机和你的访客网络之间流动。
+
+**保存在手机上的内容**
+
+| 内容 | 怎样保存 |
+| --- | --- |
+| 手机号 | 用 Android Keystore 里的密钥加密，密钥无法导出 |
+| 登录页的机构域名 | 用于每次核对 |
+| 网络特征 | 加盐哈希，无法还原出地址 |
+| 登录时间和最近 60 条记录 | 只有时间和结果 |
+
+不参与云备份和换机迁移。“清除个人数据”会删除以上全部内容，并销毁密钥。
+
+**从不保存**：验证码、短信内容、登录地址及其参数、MAC 地址、IP 地址。
+
+**发送给谁**
+
+- 访客网络的登录页：手机号和验证码。只发给你确认过的机构，走加密连接。
+- `connect.rom.miui.com`、`connectivitycheck.gstatic.com`、`connectivitycheck.platform.hicloud.com`：判断能否上网，不带任何个人信息。系统本身也会访问同类地址。
+
+**权限**
+
+| 权限 | 用途 | 可以拒绝吗 |
+| --- | --- | --- |
+| 网络、网络状态、Wi-Fi 状态 | 检查和登录访客 Wi-Fi | 系统自动授予 |
+| 开机启动 | 重启后继续等待访客 Wi-Fi | 系统自动授予 |
+| 通知 | 需要你处理时提醒 | 可以 |
+| 接收短信 | 仅限“全自动”模式，仅在等待验证码的几分钟内。只识别访客验证码，其他短信直接丢弃 | 可以，改用系统弹窗逐条授权，或手动输入 |
+| 唤醒锁、前台服务 | 由系统组件 WorkManager 声明，保证登录过程不被中断 | 系统自动授予 |
+
+不申请定位、通讯录、读取短信历史、通知使用权和无障碍权限。
+
+## Privacy
+
+Tidepass has no server, account, ads or analytics. Your data moves only between this phone and your guest network.
+
+**Kept on the phone:** your number, encrypted with a non-exportable Android Keystore key; the operator domain of the sign-in page; salted hashes that identify the network; sign-in times and the last 60 results. None of it is backed up. “Erase personal data” deletes everything and destroys the key.
+
+**Never kept:** verification codes, message contents, sign-in addresses and their parameters, MAC and IP addresses.
+
+**Sent to:** the sign-in page you confirmed (number and code, encrypted), and three public connectivity checks (`connect.rom.miui.com`, `connectivitycheck.gstatic.com`, `connectivitycheck.platform.hicloud.com`) without personal data.
+
+**Permissions:** network access and state, start at boot, notifications (optional), and receiving SMS (optional, hands-free mode only, active only in the minutes a code is expected; anything that is not a visitor code is dropped). WorkManager adds wake lock and foreground service. No location, contacts, SMS history, notification access or accessibility.

@@ -1,0 +1,20 @@
+name: 支持新的登录页 / New sign-in page
+description: 你的访客网络用的是另一种登录页 / Your guest network uses a different page
+labels: [portal]
+body:
+  - type: markdown
+    attributes:
+      value: 请去掉机构名称、网址、地址和手机号。/ Please remove organisation names, URLs, addresses and phone numbers.
+  - type: textarea
+    id: shape
+    attributes:
+      label: 登录页的样子 / What the page asks for
+      description: 需要填什么、有几步、地址的路径部分是什么 / Fields, steps, and the path part of the address
+    validations: { required: true }
+  - type: checkboxes
+    id: right
+    attributes:
+      label: 确认 / Confirm
+      options:
+        - label: 我有权使用这个网络 / I am allowed to use this network
+          required: true

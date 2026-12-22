@@ -1,0 +1,25 @@
+name: 问题反馈 / Bug report
+description: 没有登上，或者表现不对 / It didn't sign in, or something looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请不要贴出手机号、验证码、短信或完整网址。/ Please leave out phone numbers, codes, messages and full URLs.
+  - type: textarea
+    id: what
+    attributes: { label: 发生了什么 / What happened }
+    validations: { required: true }
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断信息 / Diagnostics
+      description: 设置 → 诊断信息 → 复制，内容已脱敏 / Settings → Diagnostics → Copy, already redacted
+      render: text
+  - type: input
+    id: device
+    attributes: { label: 手机和系统 / Phone and system, placeholder: Xiaomi, HyperOS 3, Android 16 }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: 潮信版本 / Tidepass version }
+    validations: { required: true }

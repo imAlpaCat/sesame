@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- Captive portals can only redirect plain HTTP, so the connectivity checks have to use it. They carry no data. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">connect.rom.miui.com</domain>
+        <domain includeSubdomains="false">connectivitycheck.gstatic.com</domain>
+        <domain includeSubdomains="false">connectivitycheck.platform.hicloud.com</domain>
+    </domain-config>
+</network-security-config>
