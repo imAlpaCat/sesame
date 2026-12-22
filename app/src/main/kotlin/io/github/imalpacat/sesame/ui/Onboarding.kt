@@ -157,6 +157,7 @@ fun TextFieldBuffer.keep(limit: Int, wanted: (Char) -> Boolean) {
 /** One big line to write on. The number is what this step is about, so it gets the size. */
 @Composable
 fun PhoneField(phone: TextFieldState, invalid: Boolean, onEdit: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    HideFromRecents()
     LaunchedEffect(phone) { snapshotFlow { phone.text.toString() }.drop(1).collect { onEdit() } }
     val label = stringResource(R.string.phone_label)
     val ink = MaterialTheme.colorScheme.onSurface

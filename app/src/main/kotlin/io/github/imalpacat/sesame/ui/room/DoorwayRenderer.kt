@@ -62,6 +62,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
     private var strip = 0
     private var tick = 0
     private var ready = false
+    private var fence = 0L
 
     /** Linear size of moving frames relative to the view, lowered when the GPU cannot keep up. */
     private var coarse = 0f
@@ -141,7 +142,14 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         override fun doFrame(nanos: Long) {
             scheduled = false
             if (egl == null) return
+            // Never queue work behind work: the screen in front waits for the same GPU.
+            if (nanos - lastFrame < SHORTEST_FRAME || !finished()) {
+                scheduled = true
+                Choreographer.getInstance().postFrameCallback(this)
+                return
+            }
             val again = runCatching { drawFrame(nanos) }.onFailure(::fail).getOrDefault(false)
+            if (egl != null) fence = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0)
             if (again) {
                 scheduled = true
                 // Breathing is so slow that every other frame, or fewer, is enough.
@@ -150,6 +158,15 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
                 progress = Progress.Finished
             }
         }
+    }
+
+    /** Whether the GPU is done with everything asked of it so far. */
+    private fun finished(): Boolean {
+        val state = if (fence == 0L) GL_ALREADY_SIGNALED else glClientWaitSync(fence, GL_SYNC_FLUSH_COMMANDS_BIT, 0)
+        if (state == GL_TIMEOUT_EXPIRED) return false
+        glDeleteSync(fence)
+        fence = 0
+        return true
     }
 
     private fun drawFrame(nanos: Long): Boolean {
@@ -268,6 +285,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         quick = null
         clean = null
         programs = null
+        fence = 0
         egl?.release()
         egl = null
     }
@@ -282,17 +300,20 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         private const val STILL_PIXELS = 2_600_000f
         private const val SLOW_COST = 60f
 
-        /** What the finer sampling costs compared with a moving frame. */
-        private const val FINE_FACTOR = 2.5f
+        /** What the finer sampling costs compared with a moving frame, as measured on a phone. */
+        private const val FINE_FACTOR = 5f
 
         /** Milliseconds of drawing: per moving frame, per strip, and for the whole clean picture. */
-        private const val FRAME_BUDGET = 12f
+        private const val FRAME_BUDGET = 8f
         private const val STRIP_BUDGET = 7f
         private const val REFINE_BUDGET = 1_500f
         private const val MIN_PASSES = 6
         private const val MAX_PASSES = 40
         private const val MAX_STRIPS = 24
         private val PRESENTED = setOf(3, 6, 12, 24)
+
+        /** Nanoseconds. Sixty frames a second are plenty for a door, also on a faster display. */
+        private const val SHORTEST_FRAME = 13_000_000L
 
         /** Milliseconds to wait before asking for the next frame. */
         private const val BREATH_FRAME = 24L
@@ -485,8 +506,11 @@ private class Egl(texture: SurfaceTexture) {
             EGL14.EGL_RENDERABLE_TYPE, ES3, EGL14.EGL_NONE
         )
         check(EGL14.eglChooseConfig(display, wanted, 0, configs, 0, 1, version, 0) && version[0] > 0) { "eglChooseConfig" }
-        context =
-            EGL14.eglCreateContext(display, configs[0], EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
+        // Where the driver can, the words and buttons go first.
+        val polite = "EGL_IMG_context_priority" in EGL14.eglQueryString(display, EGL14.EGL_EXTENSIONS).orEmpty()
+        val priority = if (polite) intArrayOf(PRIORITY_LEVEL, PRIORITY_LOW) else intArrayOf()
+        val attributes = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3) + priority + EGL14.EGL_NONE
+        context = EGL14.eglCreateContext(display, configs[0], EGL14.EGL_NO_CONTEXT, attributes, 0)
         check(context != EGL14.EGL_NO_CONTEXT) { "eglCreateContext" }
         surface = EGL14.eglCreateWindowSurface(display, configs[0], texture, intArrayOf(EGL14.EGL_NONE), 0)
         check(EGL14.eglMakeCurrent(display, surface, surface, context)) { "eglMakeCurrent" }
@@ -504,5 +528,7 @@ private class Egl(texture: SurfaceTexture) {
 
     private companion object {
         const val ES3 = 0x40
+        const val PRIORITY_LEVEL = 0x3100
+        const val PRIORITY_LOW = 0x3103
     }
 }

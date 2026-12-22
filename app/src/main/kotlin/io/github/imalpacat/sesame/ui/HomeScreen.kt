@@ -61,6 +61,7 @@ import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 data class HomeActions(
     val signIn: () -> Unit = {},
@@ -80,6 +81,8 @@ fun HomeScreen(state: UiState, actions: HomeActions) {
     val room = LocalRoom.current
     var wasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(phase) {
+        // Every return to the app looks again, and is mostly done at once. The door need not flinch each time.
+        if (phase == AuthPhase.CheckingNetwork) delay(QUICK_CHECK)
         room.door = doorway(phase, wasOpen)
         if (phase != AuthPhase.CheckingNetwork) wasOpen = phase.isOnline
     }
@@ -259,12 +262,14 @@ private fun Week(state: UiState, open: () -> Unit) {
 }
 
 private const val USUAL_CODE_LENGTH = 6
+private const val QUICK_CHECK = 1_000L
 private const val MAX_CODE_LENGTH = 8
 private const val MIN_CODE_LENGTH = 4
 
 /** One small door per digit. They light up as the code comes in, whoever types it. */
 @Composable
 private fun CodeEntry(rejected: Boolean, submit: (String) -> Boolean) {
+    HideFromRecents()
     // Deliberately not saveable: a code must not end up in saved instance state.
     val field = remember { TextFieldState() }
     var invalid by remember(rejected) { mutableStateOf(rejected) }
