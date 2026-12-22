@@ -25,7 +25,6 @@ object StatusText {
         AuthPhase.VerifyingCode, AuthPhase.Submitting -> R.string.state_submitting
         AuthPhase.VerifyingInternet -> R.string.state_verifying
         AuthPhase.Authenticated -> R.string.state_signed_in
-        AuthPhase.ExpiringSoon -> R.string.state_expiring
         AuthPhase.Expired -> R.string.state_expired
         AuthPhase.NetworkChanged -> R.string.state_changed
         AuthPhase.CertificateMismatch -> R.string.state_certificate
@@ -46,8 +45,6 @@ object StatusText {
         AuthPhase.SessionValid -> R.string.state_online_detail
 
         AuthPhase.Authenticated -> R.string.state_signed_in_detail
-
-        AuthPhase.ExpiringSoon -> R.string.state_expiring_detail
 
         AuthPhase.DiscoveringPortal, AuthPhase.PreparingForm -> R.string.state_discovering_detail
 

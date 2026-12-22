@@ -26,18 +26,17 @@ import java.util.concurrent.TimeUnit
  * Wakes the app when it is needed and at no other time.
  *
  * 1. The system tells us when a captive Wi-Fi appears, even if our process is gone ([armNetworkWatch]).
- * 2. One check is planned for the moment the session should end ([apply]).
- * 3. A sparse periodic check covers whatever the first two missed.
+ * 2. After a failure one more look is planned ([apply]).
+ * 3. A sparse periodic check covers whatever the first two missed, such as access ending while connected.
+ *
+ * Nothing is timed by the age of the session: networks end it when they like, often after a long absence.
  */
 class BackgroundScheduler(private val context: Context) {
     private val work get() = WorkManager.getInstance(context)
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
 
-    /** Safe to repeat: whatever is already planned, or running right now, stays as it is. */
-    fun enable(sessionRemainingMillis: Long?) {
+    fun enable() {
         armNetworkWatch()
-        // Switching automatic sign-in off dropped this check, so switching it on has to bring it back.
-        NextCheck.whenSessionEnds(sessionRemainingMillis)?.let { check(it, ExistingWorkPolicy.KEEP) }
         work.enqueueUniquePeriodicWork(
             PERIODIC,
             ExistingPeriodicWorkPolicy.KEEP,
@@ -69,15 +68,15 @@ class BackgroundScheduler(private val context: Context) {
     fun apply(next: NextCheck) {
         if (next.watch) armNetworkWatch()
         val delay = next.delayMillis
-        if (delay == null) work.cancelUniqueWork(NEXT) else check(delay, ExistingWorkPolicy.REPLACE)
-    }
-
-    private fun check(delayMillis: Long, policy: ExistingWorkPolicy) {
-        work.enqueueUniqueWork(
-            NEXT,
-            policy,
-            OneTimeWorkRequestBuilder<SignInWorker>().setInitialDelay(delayMillis, TimeUnit.MILLISECONDS).build()
-        )
+        if (delay == null) {
+            work.cancelUniqueWork(NEXT)
+        } else {
+            work.enqueueUniqueWork(
+                NEXT,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<SignInWorker>().setInitialDelay(delay, TimeUnit.MILLISECONDS).build()
+            )
+        }
     }
 
     /**
@@ -116,8 +115,8 @@ class BackgroundScheduler(private val context: Context) {
     )
 
     companion object {
-        internal const val NEXT = "next-check"
-        private const val PERIODIC = "periodic-check"
+        internal const val PERIODIC = "periodic-check"
+        private const val NEXT = "next-check"
         private const val HOLD = "sign-in"
         private const val SLOTS = 16
     }

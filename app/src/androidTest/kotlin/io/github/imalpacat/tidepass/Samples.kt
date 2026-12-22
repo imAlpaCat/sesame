@@ -18,19 +18,18 @@ object Samples {
     private const val HOUR = 3_600_000L
     private val now = System.currentTimeMillis()
 
-    fun state(phase: AuthPhase, problem: Problem? = null, remainingHours: Long? = null, dark: Boolean = false) = UiState(
+    fun state(phase: AuthPhase, problem: Problem? = null, signedInHoursAgo: Long? = null, dark: Boolean = false) = UiState(
         auth = AuthState(phase, problem, retryAfterMillis = if (phase == AuthPhase.CoolingDown) 9 * 60_000L else null),
         onboarded = true,
         networkName = "Demo-Guest",
         session = if (phase.isOnline) {
             SessionRecord(
-                Stamp(now - (24 - (remainingHours ?: 24)) * HOUR, 0, 1),
-                exactStart = remainingHours != null
+                Stamp(now - (signedInHoursAgo ?: 0) * HOUR, 0, 1),
+                exactStart = signedInHoursAgo != null
             )
         } else {
             null
         },
-        sessionRemainingMillis = remainingHours?.times(HOUR),
         automatic = true,
         approval = null,
         maskedPhone = "138 •••• 0000",

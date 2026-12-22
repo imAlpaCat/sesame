@@ -18,7 +18,6 @@ public enum class AuthPhase(public val kind: Kind) {
     Submitting(Kind.Working),
     VerifyingInternet(Kind.Working),
     Authenticated(Kind.Online),
-    ExpiringSoon(Kind.Online),
     Expired(Kind.Attention),
     NetworkChanged(Kind.Idle),
     CertificateMismatch(Kind.Attention),

@@ -14,21 +14,15 @@ import io.github.imalpacat.tidepass.core.state.Problem
 public data class NextCheck(val watch: Boolean, val delayMillis: Long?) {
     public companion object {
         public const val RETRY_MILLIS: Long = 15 * 60_000L
-        private const val GRACE_MILLIS = 30_000L
 
-        /** Delay until just after the session should end, or null when that is unknown or already past. */
-        public fun whenSessionEnds(sessionRemainingMillis: Long?): Long? = sessionRemainingMillis?.takeIf { it > 0 }?.plus(GRACE_MILLIS)
-
-        public fun after(outcome: Outcome, sessionRemainingMillis: Long?, flaggedCaptive: Boolean): NextCheck {
-            val next = after(outcome, sessionRemainingMillis)
+        public fun after(outcome: Outcome, flaggedCaptive: Boolean): NextCheck {
+            val next = after(outcome)
             return if (next.watch && flaggedCaptive) NextCheck(watch = false, delayMillis = RETRY_MILLIS) else next
         }
 
-        private fun after(outcome: Outcome, sessionRemainingMillis: Long?): NextCheck = when (outcome) {
-            Outcome.SignedIn, Outcome.AlreadyOnline ->
-                NextCheck(watch = true, delayMillis = whenSessionEnds(sessionRemainingMillis))
-
-            Outcome.NetworkLost, Outcome.OtherNetwork, Outcome.Stopped(Problem.NoTargetNetwork) -> NextCheck(watch = true, delayMillis = null)
+        private fun after(outcome: Outcome): NextCheck = when (outcome) {
+            Outcome.SignedIn, Outcome.AlreadyOnline, Outcome.NetworkLost, Outcome.OtherNetwork, Outcome.Stopped(Problem.NoTargetNetwork) ->
+                NextCheck(watch = true, delayMillis = null)
 
             // Never costs a message by itself: RequestPolicy decides about those.
             is Outcome.Stopped, is Outcome.NeedsApproval, Outcome.Busy -> NextCheck(watch = false, delayMillis = RETRY_MILLIS)

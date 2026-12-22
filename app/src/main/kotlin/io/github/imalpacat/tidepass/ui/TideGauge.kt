@@ -19,24 +19,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * The session as a tide: high water right after signing in, ebbing over 24 hours. It moves only while the
- * app is actually doing something, so motion always means work in progress.
+ * The connection as a tide: high water when online, low when not. It moves only while the app is actually
+ * doing something, so motion always means work in progress. Decorative; the headline says the same in words.
  */
 @Composable
-fun TideGauge(level: Float, moving: Boolean, description: String?, modifier: Modifier = Modifier) {
+fun TideGauge(level: Float, moving: Boolean, modifier: Modifier = Modifier) {
     val shown by animateFloatAsState(level.coerceIn(0.04f, 1f), spring(dampingRatio = 0.8f, stiffness = 60f), label = "level")
     val reducedMotion = Settings.Global.getFloat(LocalContext.current.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     val phase = if (moving && !reducedMotion) drift() else remember { mutableFloatStateOf(0.15f) }
     val water = MaterialTheme.tide.water
     val deep = MaterialTheme.tide.waterDeep
-    Canvas(modifier.semantics { description?.let { contentDescription = it } }) {
+    Canvas(modifier) {
         // Squeezed to a sliver, waves would only look like a glitch.
         if (size.height < 32.dp.toPx()) return@Canvas
         val calm = 5.dp.toPx()

@@ -130,7 +130,7 @@ class ScreensTest(private val setup: Setup) {
 
     @Test fun homeWaiting() = show("home-waiting") { HomeScreen(Samples.state(AuthPhase.WaitingForNetwork), HomeActions()) }
 
-    @Test fun homeOnline() = show("home-online") { HomeScreen(Samples.state(AuthPhase.SessionValid, remainingHours = 18), HomeActions()) }
+    @Test fun homeOnline() = show("home-online") { HomeScreen(Samples.state(AuthPhase.SessionValid, signedInHoursAgo = 6), HomeActions()) }
 
     @Test fun homeSignedInElsewhere() = show("home-elsewhere") { HomeScreen(Samples.state(AuthPhase.SessionValid), HomeActions()) }
 

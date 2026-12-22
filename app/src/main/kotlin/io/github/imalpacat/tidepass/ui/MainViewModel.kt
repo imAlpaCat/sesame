@@ -9,7 +9,6 @@ import io.github.imalpacat.tidepass.core.flow.Trigger
 import io.github.imalpacat.tidepass.core.portal.PortalTrust
 import io.github.imalpacat.tidepass.core.privacy.PhoneNumbers
 import io.github.imalpacat.tidepass.core.privacy.Redactor
-import io.github.imalpacat.tidepass.core.session.SessionEstimator
 import io.github.imalpacat.tidepass.core.session.SessionRecord
 import io.github.imalpacat.tidepass.core.state.AuthState
 import io.github.imalpacat.tidepass.data.AppData
@@ -36,7 +35,6 @@ data class UiState(
     val onboarded: Boolean,
     val networkName: String?,
     val session: SessionRecord?,
-    val sessionRemainingMillis: Long?,
     val automatic: Boolean,
     val approval: Approval?,
     val maskedPhone: String?,
@@ -59,7 +57,7 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Null until settings have been read, while the splash screen is still up. */
     val state: StateFlow<UiState?> =
-        combine(engine.state, store.data, engine.pendingApproval, engine.wifi, minuteTicks()) { auth, data, approval, wifi, _ ->
+        combine(engine.state, store.data, engine.pendingApproval, engine.wifi) { auth, data, approval, wifi ->
             present(auth, data, approval, wifi)
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -73,7 +71,6 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
             onboarded = data.onboarded,
             networkName = data.networkName,
             session = data.ledger.session,
-            sessionRemainingMillis = SessionEstimator.remainingMillis(data.ledger.session, container.clock.now()),
             automatic = data.automatic,
             approval = approval?.let {
                 Approval((it.trust as? PortalTrust.OperatorDomain)?.name, it.identity.issuer, it.identity.sha256, it.trust)
@@ -156,13 +153,6 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch {
             store.edit(change)
             if (refreshBackground) container.restoreBackgroundWork()
-        }
-    }
-
-    private fun minuteTicks(): Flow<Unit> = flow {
-        while (true) {
-            emit(Unit)
-            delay(60_000)
         }
     }
 }

@@ -22,7 +22,7 @@
 </div>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/zh-online.png" width="23%" alt="首页：可以正常上网，还剩约 18 小时">
+  <img src="./docs/assets/screenshots/zh-online.png" width="23%" alt="首页：可以正常上网">
   <img src="./docs/assets/screenshots/zh-code.png" width="23%" alt="等待验证码短信">
   <img src="./docs/assets/screenshots/zh-settings.png" width="23%" alt="设置">
   <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="深色模式">
@@ -35,7 +35,7 @@
 
 ## 它解决什么问题
 
-有些办公场所的访客 Wi-Fi 每 24 小时就要重新登录：点通知、忽略证书提示、填手机号、等短信、抄验证码、点登录。潮信把这件事接过来。
+有些办公场所的访客 Wi-Fi 离开一阵子再回来，就要重新登录，常常每天早上都来一遍：点通知、忽略证书提示、填手机号、等短信、抄验证码、点登录。潮信把这件事接过来。
 
 - **已经能上网时，什么都不做。** 只检查这个 Wi-Fi 本身。手机同时开着移动数据，也不会误判。
 - **需要登录时，从头做到尾。** 只有从访客 Wi-Fi 真正访问到互联网，才会告诉你“登录好了”。
@@ -98,14 +98,14 @@ flowchart LR
 
 ## 常见问题
 
-<details><summary><strong>到了 24 小时会自动续上吗？</strong></summary>
+<details><summary><strong>它怎么知道该重新登录了？</strong></summary>
 
-到期后会安排一次检查。手机正在休眠时，系统可能推迟它，但下次连接 Wi-Fi 或亮屏使用时会补上。24 小时只是估计，是否需要登录始终以实际检测为准。
+看网络本身，不看时间。连上 Wi-Fi 时系统会检测，一旦发现需要登录就唤醒潮信；打开应用时、以及每 2 小时也会检查一次。每次都从这个 Wi-Fi 实际访问互联网：能上网就什么都不做，被转到登录页才登录。访客登录能保持多久由网络决定，潮信不去猜。
 </details>
 
 <details><summary><strong>为什么提示“稍后再试”？</strong></summary>
 
-为了避免重复短信，自动登录两次申请之间至少隔 15 分钟，每天最多 4 条；如果上一条短信没能换来上网，6 小时内不再自动申请。你手动点“立即登录”只需要隔 1 分钟。
+为了避免重复短信，自动登录两次申请之间至少隔 15 分钟，每天最多 10 条；如果上一条短信没能换来上网，6 小时内不再自动申请。你手动点“立即登录”只需要隔 1 分钟。
 </details>
 
 <details><summary><strong>强行停止后为什么不工作了？</strong></summary>

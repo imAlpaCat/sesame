@@ -22,7 +22,7 @@ It enters your number, handles the code, signs in, and checks that you’re real
 </div>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online, about 18 hours left">
+  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online">
   <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Waiting for the code">
   <img src="./docs/assets/screenshots/en-settings.png" width="23%" alt="Settings">
   <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Dark theme, Chinese">
@@ -35,7 +35,7 @@ It enters your number, handles the code, signs in, and checks that you’re real
 
 ## Why
 
-Some offices ask guests to sign in to Wi-Fi every 24 hours: tap the notification, dismiss a certificate warning, type a number, wait for a text, copy the code, tap sign in. Tidepass takes that over.
+Some offices make guests sign in to Wi-Fi again whenever they have been away for a while, often every single morning: tap the notification, dismiss a certificate warning, type a number, wait for a text, copy the code, tap sign in. Tidepass takes that over.
 
 - **Silent when you’re online.** It tests the guest Wi-Fi itself, so mobile data can’t fool it.
 - **Start to finish when you’re not.** It reports success only after reaching the internet through the guest Wi-Fi.
@@ -98,14 +98,14 @@ These pages are often reached by IP address while their certificate names a doma
 
 ## FAQ
 
-<details><summary><strong>Is the session renewed at exactly 24 hours?</strong></summary>
+<details><summary><strong>How does it know that a new sign-in is needed?</strong></summary>
 
-A check is planned for that moment. A sleeping phone may delay it, and it is caught up when Wi-Fi next connects. The 24 hours are an estimate; whether to sign in is always decided by testing the network.
+It asks the network, not the clock. Android tests every Wi-Fi it joins and wakes Tidepass when one wants a sign-in; Tidepass also checks when you open it and every two hours. Each check really reaches for the internet over that Wi-Fi: if it works, nothing happens; if it is redirected to the sign-in page, it signs in. How long access lasts is up to the network, and Tidepass does not guess.
 </details>
 
 <details><summary><strong>Why does it say “Try again later”?</strong></summary>
 
-To avoid repeated texts, automatic requests are at least 15 minutes apart, four a day at most. If a text did not lead to a working connection, none is requested automatically for six hours. Tapping “Sign in now” only needs a one-minute gap.
+To avoid repeated texts, automatic requests are at least 15 minutes apart, ten a day at most. If a text did not lead to a working connection, none is requested automatically for six hours. Tapping “Sign in now” only needs a one-minute gap.
 </details>
 
 <details><summary><strong>It stopped working after I force-stopped it.</strong></summary>

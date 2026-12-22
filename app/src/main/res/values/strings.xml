@@ -21,8 +21,6 @@
     <string name="state_online_detail">访客 Wi-Fi 登录有效。</string>
     <string name="state_signed_in">登录好了</string>
     <string name="state_signed_in_detail">已确认访客 Wi-Fi 可以上网。</string>
-    <string name="state_expiring">登录即将到期</string>
-    <string name="state_expiring_detail">到期后会自动重新登录。</string>
     <string name="state_signin">需要登录</string>
     <string name="state_signin_detail">访客 Wi-Fi 已连接，但还不能上网。</string>
     <string name="state_discovering">正在打开登录页</string>
@@ -36,7 +34,7 @@
     <string name="state_awaiting_detail">收到后自动填写。也可以自己输入。</string>
     <string name="state_submitting">正在登录</string>
     <string name="state_verifying">正在确认能否上网</string>
-    <string name="state_expired">登录已到期</string>
+    <string name="state_expired">需要重新登录</string>
     <string name="state_changed">网络已切换</string>
     <string name="state_changed_detail">刚才的登录已停止。</string>
     <string name="state_certificate">登录页身份有变化</string>
@@ -80,8 +78,6 @@
     <string name="step_submit">登录</string>
     <string name="step_confirm">确认</string>
     <string name="fact_signed_in">上次登录</string>
-    <string name="fact_expires">预计到期</string>
-    <string name="fact_unknown">未知</string>
     <string name="fact_found_online">不是由潮信登录</string>
     <string name="auto_title">自动登录</string>
     <string name="auto_on">连上访客 Wi-Fi 后自动完成</string>
@@ -91,8 +87,6 @@
     <string name="code_invalid">请输入短信里的数字</string>
     <string name="remaining_hours">约 %1$d 小时</string>
     <string name="remaining_minutes">约 %1$d 分钟</string>
-    <string name="remaining_left">%1$s还剩%2$s。</string>
-    <string name="gauge_description">登录有效期还剩%1$s</string>
     <string name="approval_title">这是你的访客网络吗？</string>
     <string name="approval_domain">登录页由下面的机构提供，证书由 %1$s 签发：</string>
     <string name="approval_domain_note">确认后，手机号和验证码只会发给它。以后每次都会自动核对，不再询问。</string>
@@ -156,7 +150,7 @@
     <string name="settings_erase_body">手机号、已确认的登录页、登录记录都会删除，需要重新设置。此操作无法撤销。</string>
     <string name="settings_erase_confirm">清除</string>
     <string name="background_title">让潮信在后台工作</string>
-    <string name="background_body">潮信不常驻。访客 Wi-Fi 要求登录、登录到期时，系统会唤醒它；另外每 2 小时简短检查一次。小米手机默认会拦截这种唤醒，需要打开下面两项。</string>
+    <string name="background_body">潮信不常驻。访客 Wi-Fi 要求登录时，系统会唤醒它；另外每 2 小时简短检查一次。小米手机默认会拦截这种唤醒，需要打开下面两项。</string>
     <string name="background_autostart">自启动</string>
     <string name="background_autostart_body">允许系统在应用没打开时唤醒潮信。</string>
     <string name="background_battery">省电策略</string>
@@ -167,7 +161,7 @@
     <string name="history_empty">还没有记录</string>
     <string name="history_signed_in">登录成功</string>
     <string name="history_found_online">已经在线</string>
-    <string name="history_expired">登录到期</string>
+    <string name="history_expired">登录失效</string>
     <string name="history_code">申请了验证码</string>
     <string name="history_failed">没有完成</string>
     <string name="history_automatic">自动</string>

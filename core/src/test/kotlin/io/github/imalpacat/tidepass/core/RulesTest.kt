@@ -72,19 +72,11 @@ class RulesTest {
         assertFalse(exact.covers("192.0.2.1"))
     }
 
-    private val day = SessionEstimator.VALIDITY_MILLIS
-
-    @Test fun `session estimate follows elapsed time and ignores clock changes`() {
+    @Test fun `age follows elapsed time and falls back to the wall clock after a reboot`() {
         val start = Stamp(1_000_000, 500, 3)
-        val record = SessionRecord(start, true)
-        fun at(wall: Long, elapsed: Long, boot: Int = 3) = SessionEstimator.estimate(record, Stamp(wall, elapsed, boot))
-        assertEquals(SessionEstimator.Estimate.Valid, at(1_000_000 + 9 * day, 1_000))
-        assertEquals(SessionEstimator.Estimate.ExpiringSoon, at(0, 500 + day - 1_000))
-        assertEquals(SessionEstimator.Estimate.PastDue, at(0, 500 + day))
-        assertEquals("after reboot, wall clock", SessionEstimator.Estimate.PastDue, at(1_000_000 + day, 10, 4))
-        assertEquals("after reboot with clock set back", SessionEstimator.Estimate.Unknown, at(5, 10, 4))
-        assertEquals(SessionEstimator.Estimate.Unknown, SessionEstimator.estimate(record.copy(exactStart = false), start))
-        assertEquals(SessionEstimator.Estimate.Unknown, SessionEstimator.estimate(null, start))
+        assertEquals("date changed by hand", 700L, start.ageAt(Stamp(9_000_000, 1_200, 3)))
+        assertEquals("after reboot", 5_000L, start.ageAt(Stamp(1_005_000, 10, 4)))
+        assertEquals("after reboot with clock set back", null, start.ageAt(Stamp(5, 10, 4)))
     }
 
     @Test fun `request policy`() {
@@ -98,7 +90,7 @@ class RulesTest {
         assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(worked, t(16), true))
         assertEquals("a person may ask again after a minute", RequestPolicy.Decision.Allowed, RequestPolicy.decide(once, t(1), false))
         var busy = Ledger()
-        repeat(RequestPolicy.AUTOMATIC_PER_DAY) { busy = RequestPolicy.recordRequest(busy, t(it * 60L), true) }
+        repeat(RequestPolicy.AUTOMATIC_PER_DAY) { busy = RequestPolicy.recordRequest(busy, t(it * 30L), true) }
         assertTrue(RequestPolicy.decide(busy, t(600), true) is RequestPolicy.Decision.Wait)
         assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(busy, t(600), false))
         assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(busy, t(24 * 60 + 1), true))
@@ -117,18 +109,18 @@ class RulesTest {
         val approval = Outcome.NeedsApproval(PortalIdentity(listOf("a.example"), "CA", "00", true), PortalTrust.OperatorDomain("a.example"))
         val all = stopped + approval + listOf(Outcome.SignedIn, Outcome.AlreadyOnline, Outcome.OtherNetwork, Outcome.NetworkLost, Outcome.Busy)
         for (outcome in all) {
-            val next = NextCheck.after(outcome, null, flaggedCaptive = false)
+            val next = NextCheck.after(outcome, flaggedCaptive = false)
             assertTrue("$outcome", next.watch || next.delayMillis != null)
             assertEquals(
                 "$outcome would fire again at once",
                 NextCheck(false, NextCheck.RETRY_MILLIS),
-                NextCheck.after(outcome, null, flaggedCaptive = true)
+                NextCheck.after(outcome, flaggedCaptive = true)
             )
         }
-        assertEquals(NextCheck(true, 3_630_000), NextCheck.after(Outcome.SignedIn, 3_600_000, false))
+        assertEquals("nothing is timed by the session", NextCheck(true, null), NextCheck.after(Outcome.SignedIn, false))
         assertFalse(
             "would fire at once on a network that still wants a sign-in",
-            NextCheck.after(Outcome.Stopped(Problem.CodeTimeout), null, false).watch
+            NextCheck.after(Outcome.Stopped(Problem.CodeTimeout), false).watch
         )
     }
 

@@ -145,7 +145,7 @@ private fun ColumnScope.Welcome() {
     Paragraph(stringResource(R.string.onboarding_welcome_body))
     Spacer(Modifier.height(12.dp))
     Paragraph(stringResource(R.string.onboarding_welcome_local))
-    TideGauge(0.62f, moving = false, description = null, modifier = Modifier.fillMaxWidth().padding(top = 32.dp).weight(1f))
+    TideGauge(0.62f, moving = false, modifier = Modifier.fillMaxWidth().padding(top = 32.dp).weight(1f))
 }
 
 @Composable

@@ -4,7 +4,7 @@
 flowchart TB
   subgraph wake["什么时候运行"]
     net["系统回调：出现需要登录的 Wi-Fi"]
-    due["到期检查 / 每 2 小时兜底"]
+    due["每 2 小时兜底 / 失败后再看一次"]
     user["首页按钮 / 快捷开关"]
   end
   subgraph app[":app（Android）"]
@@ -59,7 +59,7 @@ flowchart TB
 
 ## 状态机
 
-23 个状态定义在 [`AuthPhase`](../../core/src/main/kotlin/io/github/imalpacat/tidepass/core/state/AuthPhase.kt)。空闲和异常状态可以从任何地方进入，工作状态只能从规定的前一步进入，非法跳转会直接抛出异常。界面的文案、颜色、进度都由状态推导，`when` 不写 `else`，漏掉一个就无法编译。
+22 个状态定义在 [`AuthPhase`](../../core/src/main/kotlin/io/github/imalpacat/tidepass/core/state/AuthPhase.kt)。空闲和异常状态可以从任何地方进入，工作状态只能从规定的前一步进入，非法跳转会直接抛出异常。界面的文案、颜色、进度都由状态推导，`when` 不写 `else`，漏掉一个就无法编译。
 
 ## 避免重复短信
 
@@ -68,13 +68,13 @@ flowchart TB
 | 已申请、验证码仍有效时 | 继续等，不再申请（10 分钟） | 1 分钟后可以重新申请 |
 | 两次申请的最小间隔 | 15 分钟 | 1 分钟 |
 | 上一条短信没能换来上网 | 6 小时内不再自动申请 | 不限 |
-| 每 24 小时上限 | 4 条 | 不限 |
+| 每 24 小时上限 | 10 条 | 不限 |
 
 请求在离开手机之前就失败（例如连不上服务器）时，不计入次数。
 
 ## 后台唤醒
 
-[`BackgroundScheduler`](../../app/src/main/kotlin/io/github/imalpacat/tidepass/background/Background.kt) 有三个触发点：系统发现需要登录的 Wi-Fi、预计到期的时刻、每 2 小时一次的兜底检查。运行期间由一个加急任务保持进程不被冻结。
+[`BackgroundScheduler`](../../app/src/main/kotlin/io/github/imalpacat/tidepass/background/Background.kt) 有三个触发点：系统发现需要登录的 Wi-Fi、失败后 15 分钟再看一次、每 2 小时一次的兜底检查。登录能保持多久由网络决定，往往是离开一阵子就失效，所以没有任何逻辑按登录时长计时。运行期间由一个加急任务保持进程不被冻结。
 
 系统的网络监听有两个不直观的特性，都在模拟器上实际遇到过：
 

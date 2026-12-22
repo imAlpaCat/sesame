@@ -14,33 +14,26 @@ class SchedulerTest {
     private val scheduler = BackgroundScheduler(context)
 
     private fun planned(): List<WorkInfo> =
-        WorkManager.getInstance(context).getWorkInfosForUniqueWork(BackgroundScheduler.NEXT).get().filter { !it.state.isFinished }
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork(BackgroundScheduler.PERIODIC).get().filter { !it.state.isFinished }
 
     @Before @After
     fun off() {
         scheduler.disable()
     }
 
-    @Test fun switchingOffAndOnKeepsTheCheckAtTheEndOfTheSession() {
-        scheduler.enable(HOUR)
-        val first = planned().single()
-        assertEquals(HOUR + 30_000, first.initialDelayMillis)
-
+    @Test fun switchingOffAndOnBringsTheSafetyNetBack() {
+        scheduler.enable()
+        assertEquals(1, planned().size)
         scheduler.disable()
-        assertEquals(emptyList<WorkInfo>(), planned())
-
-        scheduler.enable(HOUR)
-        assertEquals(HOUR + 30_000, planned().single().initialDelayMillis)
+        assertEquals(0, planned().size)
+        scheduler.enable()
+        assertEquals(1, planned().size)
     }
 
-    @Test fun enablingAgainLeavesThePlannedCheckAlone() {
-        scheduler.enable(HOUR)
+    @Test fun enablingAgainDoesNotRestartTheCountdown() {
+        scheduler.enable()
         val first = planned().single().id
-        scheduler.enable(2 * HOUR)
+        scheduler.enable()
         assertEquals(first, planned().single().id)
-    }
-
-    private companion object {
-        const val HOUR = 3_600_000L
     }
 }

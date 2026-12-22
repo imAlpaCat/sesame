@@ -47,7 +47,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.imalpacat.tidepass.R
-import io.github.imalpacat.tidepass.core.session.SessionEstimator
 import io.github.imalpacat.tidepass.core.state.AuthPhase
 import io.github.imalpacat.tidepass.core.state.AuthPhase.Kind
 import io.github.imalpacat.tidepass.core.state.Problem
@@ -76,8 +75,6 @@ fun HomeScreen(state: UiState, actions: HomeActions) {
                 TideGauge(
                     level = gaugeLevel(state),
                     moving = state.auth.phase.isWorking,
-                    description = state.sessionRemainingMillis?.takeIf { state.auth.phase.isOnline && it > 0 }
-                        ?.let { stringResource(R.string.gauge_description, duration(it)) },
                     // The tide takes whatever is left. When space is short it gives way; words and controls never do.
                     modifier = Modifier.fillMaxWidth().weight(1f)
                 )
@@ -143,10 +140,6 @@ private fun Headline(state: UiState) {
 private fun explanation(state: UiState): String {
     val problem = state.auth.problem
     if (problem != null) return stringResource(StatusText.explain(problem))
-    val remaining = state.sessionRemainingMillis
-    if (state.auth.phase.isOnline && remaining != null && remaining > 0) {
-        return stringResource(R.string.remaining_left, stringResource(StatusText.detail(state.auth.phase)), duration(remaining))
-    }
     return stringResource(StatusText.detail(state.auth.phase))
 }
 
@@ -208,19 +201,10 @@ private fun CodeEntry(rejected: Boolean, submit: (String) -> Boolean) {
 private fun Facts(state: UiState) {
     val session = state.session ?: return
     val format = momentFormat()
-    val remaining = state.sessionRemainingMillis
     Column(Modifier.padding(horizontal = Edge, vertical = 16.dp), Arrangement.spacedBy(12.dp)) {
         Fact(
             stringResource(R.string.fact_signed_in),
             if (session.exactStart) format.format(Date(session.since.wallMillis)) else stringResource(R.string.fact_found_online)
-        )
-        Fact(
-            stringResource(R.string.fact_expires),
-            if (remaining != null && remaining > 0) {
-                format.format(Date(System.currentTimeMillis() + remaining))
-            } else {
-                stringResource(R.string.fact_unknown)
-            }
         )
     }
 }
@@ -253,18 +237,11 @@ private fun HomeBottom(state: UiState, actions: HomeActions) = BottomActions {
     }
 }
 
-private fun gaugeLevel(state: UiState): Float {
-    val remaining = state.sessionRemainingMillis
-    return when {
-        state.auth.phase.isOnline && remaining != null -> 0.12f + 0.8f * remaining.coerceAtLeast(0) / SessionEstimator.VALIDITY_MILLIS
-
-        // Online, but signed in elsewhere: we know it works, not for how long.
-        state.auth.phase.isOnline -> 0.55f
-
-        state.auth.phase.isWorking -> 0.35f
-
-        else -> 0.1f
-    }
+/** Three states, nothing finer: how long access will last is not known, so the water must not suggest it. */
+private fun gaugeLevel(state: UiState): Float = when {
+    state.auth.phase.isOnline -> 0.85f
+    state.auth.phase.isWorking -> 0.35f
+    else -> 0.1f
 }
 
 @Composable

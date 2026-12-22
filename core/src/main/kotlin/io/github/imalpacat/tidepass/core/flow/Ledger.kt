@@ -35,7 +35,7 @@ public object RequestPolicy {
      * most often the system withholds the texts from us. Until then only the user may ask again.
      */
     public const val AUTOMATIC_INTERVAL_AFTER_FAILURE_MILLIS: Long = 6 * 60 * 60_000L
-    public const val AUTOMATIC_PER_DAY: Int = 4
+    public const val AUTOMATIC_PER_DAY: Int = 10
     private const val DAY_MILLIS = 24 * 60 * 60_000L
 
     public sealed interface Decision {

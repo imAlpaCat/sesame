@@ -13,7 +13,6 @@ import io.github.imalpacat.tidepass.core.net.HttpConnectivityProbe
 import io.github.imalpacat.tidepass.core.portal.InacPortalAdapter
 import io.github.imalpacat.tidepass.core.portal.PortalTls
 import io.github.imalpacat.tidepass.core.session.Clock
-import io.github.imalpacat.tidepass.core.session.SessionEstimator
 import io.github.imalpacat.tidepass.core.session.Stamp
 import io.github.imalpacat.tidepass.core.state.AuthStateMachine
 import io.github.imalpacat.tidepass.data.AppStore
@@ -106,8 +105,7 @@ class AppContainer(private val context: Context) {
         if (!data.onboarded) return
         notifier.onOutcome(outcome, data.notifySuccess, inForeground)
         if (!data.automatic) return
-        val remaining = SessionEstimator.remainingMillis(data.ledger.session, clock.now())
-        scheduler.apply(NextCheck.after(outcome, remaining, flaggedCaptive(engine.wifi.value)))
+        scheduler.apply(NextCheck.after(outcome, flaggedCaptive(engine.wifi.value)))
     }
 
     private fun flaggedCaptive(status: WifiStatus?) = (status as? WifiStatus.Connected)?.captive == true
@@ -115,11 +113,7 @@ class AppContainer(private val context: Context) {
     fun restoreBackgroundWork() {
         scope.launch {
             val data = store.current()
-            if (data.onboarded && data.automatic) {
-                scheduler.enable(SessionEstimator.remainingMillis(data.ledger.session, clock.now()))
-            } else {
-                scheduler.disable()
-            }
+            if (data.onboarded && data.automatic) scheduler.enable() else scheduler.disable()
         }
     }
 }

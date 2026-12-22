@@ -12,7 +12,6 @@ import io.github.imalpacat.tidepass.core.portal.PortalTls
 import io.github.imalpacat.tidepass.core.portal.PortalTrust
 import io.github.imalpacat.tidepass.core.portal.SubmitResult
 import io.github.imalpacat.tidepass.core.session.Clock
-import io.github.imalpacat.tidepass.core.session.SessionEstimator
 import io.github.imalpacat.tidepass.core.session.SessionRecord
 import io.github.imalpacat.tidepass.core.sms.GuestCode
 import io.github.imalpacat.tidepass.core.sms.GuestCodeParser
@@ -173,8 +172,7 @@ public class AuthenticationCoordinator(
         ledger.update { current ->
             current.copy(session = current.session ?: SessionRecord(now, exactStart = false), pendingRequest = null, unresolved = false)
         }
-        val estimate = SessionEstimator.estimate(ledger.read().session, now)
-        enter(if (estimate == SessionEstimator.Estimate.ExpiringSoon) AuthPhase.ExpiringSoon else AuthPhase.SessionValid)
+        enter(AuthPhase.SessionValid)
         return Outcome.AlreadyOnline
     }
 

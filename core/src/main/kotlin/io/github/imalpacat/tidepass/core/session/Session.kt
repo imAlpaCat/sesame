@@ -20,31 +20,10 @@ public fun interface Clock {
     public fun now(): Stamp
 }
 
+/** When we last signed in. How long that lasts is up to the network, so nothing here predicts an end. */
 @Serializable
 public data class SessionRecord(
     val since: Stamp,
     /** True when we signed in ourselves and therefore know the real start; false when we merely found it online. */
     val exactStart: Boolean
 )
-
-public object SessionEstimator {
-    public const val VALIDITY_MILLIS: Long = 24 * 60 * 60 * 1000L
-    public const val SOON_MILLIS: Long = 60 * 60 * 1000L
-
-    public enum class Estimate { Unknown, Valid, ExpiringSoon, PastDue }
-
-    /** An estimate for display and scheduling only. Whether the network works is always decided by a probe. */
-    public fun estimate(record: SessionRecord?, now: Stamp): Estimate {
-        val remaining = remainingMillis(record, now) ?: return Estimate.Unknown
-        return when {
-            remaining <= 0 -> Estimate.PastDue
-            remaining <= SOON_MILLIS -> Estimate.ExpiringSoon
-            else -> Estimate.Valid
-        }
-    }
-
-    public fun remainingMillis(record: SessionRecord?, now: Stamp): Long? {
-        if (record == null || !record.exactStart) return null
-        return record.since.ageAt(now)?.let { VALIDITY_MILLIS - it }
-    }
-}
