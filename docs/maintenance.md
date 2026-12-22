@@ -5,7 +5,7 @@
 所有正式版本使用同一张证书。换证书意味着用户必须卸载重装，设置会全部丢失，所以这把密钥**丢失后无法补救**。
 
 - 密钥文件和密码只在维护者手里，不在仓库里。请至少保留两份离线备份。
-- 证书的公开指纹在 `scripts/release-certificate.sha256`（首个正式版发布前加入）。发布流程会核对，不一致就停止。
+- 证书的公开指纹在 [`scripts/release-certificate.sha256`](../scripts/release-certificate.sha256)。发布流程会核对，不一致就停止。
 - 没有配置密钥时，构建结果是未签名的。构建脚本不会退回到临时密钥。
 
 本地签名：新建 `keystore.properties`（已被 git 忽略），或把环境变量 `TIDEPASS_KEYSTORE_PROPERTIES` 指向仓库外的文件：
@@ -17,7 +17,7 @@ keyAlias=tidepass
 keyPassword=…
 ```
 
-CI 签名：仓库的 `release` 环境中配置四个 secret：`TIDEPASS_KEYSTORE_BASE64`、`TIDEPASS_KEYSTORE_PASSWORD`、`TIDEPASS_KEY_ALIAS`、`TIDEPASS_KEY_PASSWORD`。只有推送版本标签时才会用到。
+CI 签名：仓库的 `release` 环境中配置四个 secret：`TIDEPASS_KEYSTORE_BASE64`、`TIDEPASS_KEYSTORE_PASSWORD`、`TIDEPASS_KEY_ALIAS`、`TIDEPASS_KEY_PASSWORD`。该环境只对 `v*.*.*` 标签开放。
 
 ## 构建类型
 
