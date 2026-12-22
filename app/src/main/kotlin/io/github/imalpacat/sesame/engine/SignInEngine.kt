@@ -94,7 +94,7 @@ class SignInEngine(
 
     fun declineApproval() {
         approval.value = null
-        machine.moveTo(AuthState(AuthPhase.ActionRequired, Problem.CertificateMismatch))
+        machine.moveTo(AuthState(AuthPhase.ActionRequired, Problem.PortalDeclined))
     }
 
     suspend fun reset() {

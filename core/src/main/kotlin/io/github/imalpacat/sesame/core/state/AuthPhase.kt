@@ -44,6 +44,9 @@ public enum class Problem {
     InviterRequired,
     SmsNotOffered,
     CertificateMismatch,
+
+    /** The user said that the sign-in page is not theirs. Nothing was sent. */
+    PortalDeclined,
     CodeTimeout,
     CodeRejected,
     StillOffline,

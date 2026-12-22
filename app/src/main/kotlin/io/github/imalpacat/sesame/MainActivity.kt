@@ -148,6 +148,8 @@ class MainActivity : AppCompatActivity() {
         val smsPermission = rememberLauncherForActivityResult(RequestPermission()) { granted ->
             model.setCodeAccess(if (granted) CodeAccess.HandsFree else CodeAccess.AskEachTime)
             refreshDevice()
+            // After two refusals Android stops asking and answers "no" by itself. Only the system page helps then.
+            if (!granted && !shouldShowRequestPermissionRationale(Manifest.permission.RECEIVE_SMS)) open(appDetails())
         }
         when (screen) {
             Screen.Home -> HomeScreen(

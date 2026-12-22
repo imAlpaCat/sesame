@@ -262,4 +262,25 @@ class BehaviourTest {
         compose.setContent { Scene { SettingsScreen(state, DeviceStatus(smsAllowed = false), SettingsActions()) } }
         compose.onNodeWithText(text(R.string.access_ask)).assertExists()
     }
+
+    @Test fun aNewSignInIsNotExplainedWithYesterdaysRecord() {
+        val state = Samples.state(AuthPhase.Authenticated, signedInHoursAgo = 0)
+        val behind = state.copy(history = state.history.drop(1))
+        compose.setContent { Scene { HomeScreen(behind, HomeActions()) } }
+        compose.onNodeWithText(text(R.string.state_signed_in_detail)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.action_recheck)).assertIsDisplayed()
+    }
+
+    @Test fun vpnIsNamedInTheTitle() {
+        compose.setContent { Scene { HomeScreen(Samples.state(AuthPhase.PortalUnavailable, Problem.BlockedByVpn), HomeActions()) } }
+        compose.onNodeWithText(text(R.string.title_vpn)).assertIsDisplayed()
+    }
+
+    @Test fun automaticSignInCanBeTurnedBackOnWhereItIsMissed() {
+        var automatic: Boolean? = null
+        val state = Samples.state(AuthPhase.SignInRequired).copy(automatic = false)
+        compose.setContent { Scene { HomeScreen(state, HomeActions(setAutomatic = { automatic = it })) } }
+        compose.onNodeWithText(text(R.string.auto_off)).performClick()
+        assertEquals(true, automatic)
+    }
 }

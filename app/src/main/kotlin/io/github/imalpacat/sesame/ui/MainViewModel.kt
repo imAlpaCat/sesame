@@ -10,7 +10,9 @@ import io.github.imalpacat.sesame.core.portal.PortalTrust
 import io.github.imalpacat.sesame.core.privacy.PhoneNumbers
 import io.github.imalpacat.sesame.core.privacy.Redactor
 import io.github.imalpacat.sesame.core.session.SessionRecord
+import io.github.imalpacat.sesame.core.state.AuthPhase
 import io.github.imalpacat.sesame.core.state.AuthState
+import io.github.imalpacat.sesame.core.state.Problem
 import io.github.imalpacat.sesame.data.AppData
 import io.github.imalpacat.sesame.data.CodeAccess
 import io.github.imalpacat.sesame.data.HistoryEntry
@@ -116,7 +118,12 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     /** Returns false when the number is not usable. */
     fun savePhone(input: String): Boolean {
         val phone = PhoneNumbers.normalize(input) ?: return false
-        viewModelScope.launch { store.edit { it.copy(sealedPhone = container.vault.seal(phone)) } }
+        viewModelScope.launch {
+            store.edit { it.copy(sealedPhone = container.vault.seal(phone)) }
+            // If the missing number was what held things up, carry on.
+            val waiting = engine.state.value.run { phase == AuthPhase.NotConfigured || problem == Problem.PhoneMissing }
+            if (waiting && store.current().onboarded) signIn()
+        }
         return true
     }
 

@@ -60,6 +60,8 @@
     <string name="problem_phone_rejected">对方没有发送验证码。请检查手机号，或稍后再试。</string>
     <string name="problem_inviter">登录页要求填写邀请人，请从系统通知里登录。</string>
     <string name="problem_sms_missing">登录页没有提供短信登录。</string>
+    <string name="title_declined">没有继续登录</string>
+    <string name="problem_declined">你没有确认这个登录页，芝麻什么都没有发送。</string>
     <string name="problem_code_timeout">短信一直没有到。可以再试一次，或看看手机号对不对。</string>
     <string name="problem_code_rejected">验证码不对，请重新输入。</string>
     <string name="problem_still_offline">已经提交，但这个 Wi-Fi 仍然不能上网。</string>

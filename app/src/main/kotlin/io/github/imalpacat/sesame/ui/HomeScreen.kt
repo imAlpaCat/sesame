@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.imalpacat.sesame.R
 import io.github.imalpacat.sesame.core.state.AuthPhase
 import io.github.imalpacat.sesame.core.state.AuthPhase.Kind
@@ -137,8 +138,10 @@ private fun Headline(state: UiState) = Column(Modifier.fillMaxWidth().padding(bo
 private fun explanation(state: UiState): String {
     state.auth.problem?.let { return stringResource(StatusText.explain(it)) }
     if (!state.auth.phase.isOnline) return stringResource(StatusText.detail(state.auth.phase))
-    val signIn = state.history.firstOrNull { it.kind == HistoryKind.SignedIn }?.takeIf { state.session?.exactStart == true }
-        ?: return stringResource(R.string.fact_found_online)
+    val session = state.session?.takeIf { it.exactStart } ?: return stringResource(R.string.fact_found_online)
+    // The record is written a moment after the session starts; until then the latest one is about an earlier day.
+    val signIn = state.history.firstOrNull { it.kind == HistoryKind.SignedIn && it.wallMillis >= session.since.wallMillis }
+        ?: return stringResource(R.string.state_signed_in_detail)
     val moment = moment(signIn.wallMillis)
     return if (signIn.seconds == null) {
         stringResource(if (signIn.automatic) R.string.online_auto else R.string.online_manual, moment)
@@ -182,6 +185,7 @@ private fun Controls(state: UiState, actions: HomeActions) {
         phase.isOnline -> {
             Week(state, actions.openRecords)
             AutomaticOff(state, actions)
+            QuietButton(stringResource(R.string.action_recheck), actions.signIn)
         }
 
         phase == AuthPhase.Connected -> QuietButton(stringResource(R.string.action_recheck), actions.signIn)
@@ -192,6 +196,7 @@ private fun Controls(state: UiState, actions: HomeActions) {
             if (state.auth.problem == Problem.CodeTimeout || state.auth.problem == Problem.PortalRejectedPhone) {
                 QuietButton(stringResource(R.string.action_check_phone), actions.setUp)
             }
+            if (!again) AutomaticOff(state, actions)
         }
     }
 }
@@ -205,7 +210,12 @@ private fun AutomaticOff(state: UiState, actions: HomeActions) {
 @Composable
 private fun Week(state: UiState, open: () -> Unit) {
     val zone = ZoneId.systemDefault()
-    val days = remember(state.history) { week(state.history, LocalDate.now(zone), zone) }
+    var today by remember { mutableStateOf(LocalDate.now(zone)) }
+    LifecycleResumeEffect(Unit) {
+        today = LocalDate.now(zone)
+        onPauseOrDispose {}
+    }
+    val days = remember(state.history, today, zone) { week(state.history, today, zone) }
     val summary = stringResource(
         R.string.week_summary,
         days.count { it.mark == DayMark.Automatic },
@@ -227,7 +237,7 @@ private fun Week(state: UiState, open: () -> Unit) {
         }
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, Arrangement.SpaceBetween) {
             days.forEachIndexed { index, day ->
-                val today = index == days.lastIndex
+                val isToday = index == days.lastIndex
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SmallDoor(
                         when (day.mark) {
@@ -238,9 +248,9 @@ private fun Week(state: UiState, open: () -> Unit) {
                         Modifier.size(28.dp, 38.dp)
                     )
                     Text(
-                        if (today) stringResource(R.string.day_today) else day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
-                        color = if (today) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = if (today) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall
+                        if (isToday) stringResource(R.string.day_today) else day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, locale),
+                        color = if (isToday) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = if (isToday) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall
                     )
                 }
             }

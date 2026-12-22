@@ -60,6 +60,8 @@
     <string name="problem_phone_rejected">No code was sent. Check the number or try again later.</string>
     <string name="problem_inviter">The page asks for an inviter. Use the system notification instead.</string>
     <string name="problem_sms_missing">The page doesn’t offer sign-in by text.</string>
+    <string name="title_declined">Sign-in stopped</string>
+    <string name="problem_declined">You didn’t confirm this page, so nothing was sent.</string>
     <string name="problem_code_timeout">The text never came. Try again, or check the number.</string>
     <string name="problem_code_rejected">That code didn’t work. Please enter it again.</string>
     <string name="problem_still_offline">Submitted, but this Wi-Fi still has no internet access.</string>

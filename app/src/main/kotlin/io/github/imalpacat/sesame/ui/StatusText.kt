@@ -10,11 +10,12 @@ import io.github.imalpacat.sesame.core.state.Problem
 object StatusText {
     /** Names what went wrong where that is known; "needs your attention" alone helps nobody. */
     @StringRes
-    fun title(state: AuthState): Int = when (state.problem.takeIf { state.phase == AuthPhase.ActionRequired }) {
+    fun title(state: AuthState): Int = when (state.problem.takeIf { state.phase.kind == AuthPhase.Kind.Attention }) {
         Problem.CodeTimeout -> R.string.title_code_timeout
         Problem.PortalRejectedPhone -> R.string.title_no_code
         Problem.StillOffline -> R.string.title_still_offline
         Problem.BlockedByVpn -> R.string.title_vpn
+        Problem.PortalDeclined -> R.string.title_declined
         else -> title(state.phase)
     }
 
@@ -100,6 +101,7 @@ object StatusText {
         Problem.InviterRequired -> R.string.problem_inviter
         Problem.SmsNotOffered -> R.string.problem_sms_missing
         Problem.CertificateMismatch -> R.string.state_certificate_detail
+        Problem.PortalDeclined -> R.string.problem_declined
         Problem.CodeTimeout -> R.string.problem_code_timeout
         Problem.CodeRejected -> R.string.problem_code_rejected
         Problem.StillOffline -> R.string.problem_still_offline

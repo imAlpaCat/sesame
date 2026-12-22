@@ -144,7 +144,8 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
             val again = runCatching { drawFrame(nanos) }.onFailure(::fail).getOrDefault(false)
             if (again) {
                 scheduled = true
-                Choreographer.getInstance().postFrameCallback(this)
+                // Breathing is so slow that every other frame, or fewer, is enough.
+                Choreographer.getInstance().postFrameCallbackDelayed(this, if (motion.onlyBreathing) BREATH_FRAME else 0)
             } else {
                 resting = true
             }
@@ -185,7 +186,8 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         if (++strip < strips) return true
         strip = 0
         pass++
-        if (pass >= PRESENTABLE) present(picture)
+        // Each further pass changes less, and every present makes the whole window draw again.
+        if (pass in PRESENTED || pass == passes) present(picture)
         return pass < passes
     }
 
@@ -206,7 +208,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
     private fun finish() = glReadPixels(0, 0, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, ByteBuffer.allocateDirect(4))
 
     private fun adapt(gap: Float) {
-        lateFrames = if (gap in 24f..400f) lateFrames + 1 else 0
+        lateFrames = if (gap in 24f..400f && !motion.onlyBreathing) lateFrames + 1 else 0
         if (lateFrames > 5 && coarse > MIN_SCALE) {
             coarse = (coarse * 0.82f).coerceAtLeast(MIN_SCALE)
             lateFrames = 0
@@ -289,7 +291,10 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         private const val MIN_PASSES = 6
         private const val MAX_PASSES = 40
         private const val MAX_STRIPS = 24
-        private const val PRESENTABLE = 3
+        private val PRESENTED = setOf(3, 6, 12, 24)
+
+        /** Milliseconds to wait before asking for the next frame. */
+        private const val BREATH_FRAME = 24L
         private const val MIN_SCALE = 0.22f
     }
 }
@@ -305,6 +310,10 @@ private class Motion {
     private var pan = 0f
     private var light = emptyMap<String, FloatArray>()
     var fast = false
+        private set
+
+    /** Everything has arrived, and the gap in the door merely widens and narrows. */
+    var onlyBreathing = false
         private set
 
     fun jumpTo(aim: Aim) {
@@ -334,9 +343,11 @@ private class Motion {
             speed = 0f
         }
         val before = floorY + zoom + pan
+        var easing = false
         fun ease(from: Float, to: Float, rate: Float): Float {
             if (abs(to - from) < 8e-4f) return to
             moving = true
+            easing = true
             return from + (to - from) * (1 - exp(-rate * dt))
         }
         floorY = ease(floorY, aim.floorY, 7.5f)
@@ -348,6 +359,7 @@ private class Motion {
             val values = light.getValue(name)
             for (i in goals.indices) values[i] = ease(values[i], goals[i], 3.4f)
         }
+        onlyBreathing = breathing && !easing && abs(goal - open) < BREATH / 2
         fast = abs(speed) > 0.12f || abs(floorY + zoom + pan - before) > 1e-4f
         return moving
     }
