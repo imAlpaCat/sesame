@@ -71,7 +71,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
     private var cost = 0f
 
     init {
-        resting = false
+        progress = Progress.Working
     }
 
     fun attach(texture: SurfaceTexture, w: Int, h: Int) = post {
@@ -122,14 +122,14 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
     private fun fail(error: Throwable) {
         Log.w("Sesame", "doorway: ${error.message}")
         release()
-        resting = true
+        progress = Progress.Finished
         onFailure()
     }
 
     private fun wake() {
         pass = 0
         strip = 0
-        resting = false
+        progress = Progress.Working
         if (!scheduled && egl != null && aim.light.isNotEmpty()) {
             scheduled = true
             lastFrame = 0
@@ -147,7 +147,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
                 // Breathing is so slow that every other frame, or fewer, is enough.
                 Choreographer.getInstance().postFrameCallbackDelayed(this, if (motion.onlyBreathing) BREATH_FRAME else 0)
             } else {
-                resting = true
+                progress = Progress.Finished
             }
         }
     }
@@ -253,6 +253,7 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         copy.set("uSize", width.toFloat(), height.toFloat())
         glDrawArrays(GL_TRIANGLES, 0, 3)
         egl!!.swap()
+        progress = Progress.Visible
         if (!ready) {
             ready = true
             onReady()
@@ -272,8 +273,8 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
     }
 
     companion object {
-        /** True while no picture is being worked on. Lets tests wait for the finished one. */
-        @Volatile var resting = true
+        /** Lets tests wait for the picture they need. */
+        @Volatile var progress = Progress.Finished
             private set
 
         private const val GOLDEN = 0.618034f
@@ -298,6 +299,8 @@ class DoorwayRenderer(private val fragment: String, private val onReady: () -> U
         private const val MIN_SCALE = 0.22f
     }
 }
+
+enum class Progress { Working, Visible, Finished }
 
 /** Current values of everything that can move, each easing toward the aim. */
 private class Motion {

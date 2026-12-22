@@ -107,6 +107,8 @@ private fun Picture(aim: Aim?, onFailure: () -> Unit) {
             }
         }
         onDispose {
+            // First stop drawing, then let go of the surface: the view releases it without asking once nobody listens.
+            renderer.detach()
             view.surfaceTextureListener = null
             renderer.quit()
         }

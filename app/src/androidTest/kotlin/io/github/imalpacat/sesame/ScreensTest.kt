@@ -58,6 +58,7 @@ import io.github.imalpacat.sesame.ui.room.Aim
 import io.github.imalpacat.sesame.ui.room.DoorwayRenderer
 import io.github.imalpacat.sesame.ui.room.FlatPicture
 import io.github.imalpacat.sesame.ui.room.Gaze
+import io.github.imalpacat.sesame.ui.room.Progress
 import io.github.imalpacat.sesame.ui.room.Room
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -91,8 +92,9 @@ class ScreensTest(private val setup: Setup) {
             ) { SesameTheme(ThemeChoice.System, setup.hour) { Room(gaze, still = true) { content() } } }
         }
         compose.waitForIdle()
-        // The picture refines itself for about a second before it stops.
-        compose.waitUntil(20_000) { DoorwayRenderer.resting }
+        // Checking words and targets needs a picture; only the published screenshots need the finished one.
+        val enough = if ("$name-${setup.name}" in published) Progress.Finished else Progress.Visible
+        compose.waitUntil(20_000) { DoorwayRenderer.progress >= enough }
         compose.waitForIdle()
         capture(name)
         checkText()
@@ -187,6 +189,17 @@ class ScreensTest(private val setup: Setup) {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
         fun setups() = Setup.entries
+
+        /** Pictures used in the README. */
+        private val published = setOf(
+            "home-online-ChineseLight",
+            "settings-ChineseLight",
+            "home-online-ChineseDark",
+            "home-code-ChineseDark",
+            "home-online-EnglishLight",
+            "home-code-EnglishLight",
+            "settings-EnglishLight"
+        )
     }
 }
 
