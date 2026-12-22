@@ -73,7 +73,7 @@ class CoordinatorTest {
     @Test fun `another wifi that is online is not called signed in`() {
         portal.online = true
         assertEquals(Outcome.OtherNetwork, run(profile.copy(knownGuestNetwork = false)))
-        assertEquals(AuthPhase.WaitingForNetwork, machine.state.value.phase)
+        assertEquals(AuthPhase.OpenNetwork, machine.state.value.phase)
         assertNull(store.ledger.session)
     }
 

@@ -1,6 +1,7 @@
 package io.github.imalpacat.sesame.ui
 
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -51,7 +51,6 @@ import io.github.imalpacat.sesame.R
 import io.github.imalpacat.sesame.core.state.AuthPhase
 import io.github.imalpacat.sesame.core.state.AuthPhase.Kind
 import io.github.imalpacat.sesame.core.state.Problem
-import io.github.imalpacat.sesame.data.HistoryKind
 import io.github.imalpacat.sesame.ui.room.Doorway
 import io.github.imalpacat.sesame.ui.room.LocalRoom
 import java.text.SimpleDateFormat
@@ -61,6 +60,7 @@ import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 data class HomeActions(
     val signIn: () -> Unit = {},
@@ -80,6 +80,8 @@ fun HomeScreen(state: UiState, actions: HomeActions) {
     val room = LocalRoom.current
     var wasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(phase) {
+        // Every return to the app looks again, and is mostly done at once. The door need not flinch each time.
+        if (phase == AuthPhase.CheckingNetwork) delay(QUICK_CHECK)
         room.door = doorway(phase, wasOpen)
         if (phase != AuthPhase.CheckingNetwork) wasOpen = phase.isOnline
     }
@@ -92,7 +94,7 @@ fun HomeScreen(state: UiState, actions: HomeActions) {
     Stage(
         header = {
             val named = state.knownGuestNetwork == true && state.wifi !in setOf(WifiSummary.Off, WifiSummary.Disconnected)
-            TopBar(state.networkName.takeIf { named }) {
+            TopBar(if (named) state.networkName ?: stringResource(R.string.settings_network_unset) else null) {
                 IconButton(actions.openSettings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.home_settings)) }
             }
             Headline(state)
@@ -113,7 +115,7 @@ fun HomeScreen(state: UiState, actions: HomeActions) {
 
 /** How far a run has come is how far the door is open. */
 private fun doorway(phase: AuthPhase, wasOpen: Boolean): Doorway = when (phase) {
-    AuthPhase.SessionValid, AuthPhase.Authenticated -> Doorway(1f, pace = 7f)
+    AuthPhase.SessionValid, AuthPhase.OpenNetwork, AuthPhase.Authenticated -> Doorway(1f, pace = 7f)
     AuthPhase.CheckingNetwork -> if (wasOpen) Doorway(0.82f, pace = 9f) else Doorway(0.03f, pace = 16f)
     AuthPhase.DiscoveringPortal, AuthPhase.AwaitingPortalApproval, AuthPhase.PreparingForm -> Doorway(0.07f, pace = 16f)
     AuthPhase.RequestingCode -> Doorway(0.12f, pace = 16f)
@@ -129,30 +131,20 @@ private fun doorway(phase: AuthPhase, wasOpen: Boolean): Doorway = when (phase) 
 private fun Headline(state: UiState) = Column(Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
     Title(stringResource(StatusText.title(state.auth)), Modifier.padding(top = 4.dp))
     val line = Modifier.padding(top = 6.dp).widthIn(max = 520.dp)
-    Paragraph(explanation(state), line)
+    explanation(state)?.let { Paragraph(stringResource(it), line) }
     state.auth.portalMessage?.let { Paragraph(stringResource(R.string.portal_says, it), line) }
     state.auth.retryAfterMillis?.let { Paragraph(stringResource(R.string.retry_in, duration(it)), line) }
 }
 
-@Composable
-private fun explanation(state: UiState): String {
-    state.auth.problem?.let { return stringResource(StatusText.explain(it)) }
-    if (!state.auth.phase.isOnline) return stringResource(StatusText.detail(state.auth.phase))
-    val session = state.session?.takeIf { it.exactStart } ?: return stringResource(R.string.fact_found_online)
-    // The record is written a moment after the session starts; until then the latest one is about an earlier day.
-    val signIn = state.history.firstOrNull { it.kind == HistoryKind.SignedIn && it.wallMillis >= session.since.wallMillis }
-        ?: return stringResource(R.string.state_signed_in_detail)
-    val moment = moment(signIn.wallMillis)
-    return if (signIn.seconds == null) {
-        stringResource(if (signIn.automatic) R.string.online_auto else R.string.online_manual, moment)
-    } else {
-        pluralStringResource(
-            if (signIn.automatic) R.plurals.online_auto_timed else R.plurals.online_manual_timed,
-            signIn.seconds,
-            moment,
-            signIn.seconds
-        )
-    }
+/** Only what the title and the controls do not already say. Most states need nothing. */
+@StringRes
+private fun explanation(state: UiState): Int? = when {
+    state.auth.phase == AuthPhase.WaitingForNetwork -> R.string.state_waiting_detail.takeIf { state.automatic }
+
+    // Said next to the field where it has to be typed again.
+    state.auth.problem == Problem.CodeRejected && state.auth.phase == AuthPhase.AwaitingCode -> null
+
+    else -> state.auth.problem?.let(StatusText::explain)
 }
 
 @Composable
@@ -259,12 +251,14 @@ private fun Week(state: UiState, open: () -> Unit) {
 }
 
 private const val USUAL_CODE_LENGTH = 6
+private const val QUICK_CHECK = 1_000L
 private const val MAX_CODE_LENGTH = 8
 private const val MIN_CODE_LENGTH = 4
 
 /** One small door per digit. They light up as the code comes in, whoever types it. */
 @Composable
 private fun CodeEntry(rejected: Boolean, submit: (String) -> Boolean) {
+    HideFromRecents()
     // Deliberately not saveable: a code must not end up in saved instance state.
     val field = remember { TextFieldState() }
     var invalid by remember(rejected) { mutableStateOf(rejected) }
@@ -337,13 +331,6 @@ fun duration(millis: Long): String {
 
 @Composable
 fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
-
-/** "Today 08:52". */
-@Composable
-fun moment(wallMillis: Long): String {
-    val date = Instant.ofEpochMilli(wallMillis).atZone(ZoneId.systemDefault()).toLocalDate()
-    return stringResource(R.string.moment, dayName(date), clock(wallMillis))
-}
 
 @Composable
 fun dayName(date: LocalDate): String {

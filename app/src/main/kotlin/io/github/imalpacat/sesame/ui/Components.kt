@@ -1,5 +1,7 @@
 package io.github.imalpacat.sesame.ui
 
+import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -37,6 +39,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -278,5 +281,16 @@ fun SmallDoor(lit: Float, modifier: Modifier = Modifier, delayMillis: Int = 0, c
             }
         }
         content()
+    }
+}
+
+/** The recent-apps thumbnail must not show a phone number or a code while it is being typed. */
+@Composable
+fun HideFromRecents() {
+    val activity = LocalActivity.current ?: return
+    if (Build.VERSION.SDK_INT < 33) return
+    DisposableEffect(activity) {
+        activity.setRecentsScreenshotEnabled(false)
+        onDispose { activity.setRecentsScreenshotEnabled(true) }
     }
 }

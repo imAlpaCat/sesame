@@ -132,11 +132,11 @@ private fun ColumnScope.Words(step: Int) {
     val (title, body) = when (step) {
         0 -> R.string.onboarding_welcome_title to R.string.onboarding_welcome_body
         1 -> R.string.onboarding_phone_title to R.string.onboarding_phone_body
-        2 -> R.string.onboarding_access_title to R.string.onboarding_access_text
-        else -> R.string.onboarding_ready_title to R.string.onboarding_ready_body
+        2 -> R.string.onboarding_access_title to null
+        else -> R.string.onboarding_ready_title to null
     }
-    Title(stringResource(title), Modifier.padding(top = 4.dp))
-    Paragraph(stringResource(body), Modifier.padding(top = 6.dp, bottom = 8.dp))
+    Title(stringResource(title), Modifier.padding(top = 4.dp, bottom = 8.dp))
+    if (body != null) Paragraph(stringResource(body), Modifier.padding(bottom = 8.dp))
 }
 
 @Composable
@@ -157,6 +157,7 @@ fun TextFieldBuffer.keep(limit: Int, wanted: (Char) -> Boolean) {
 /** One big line to write on. The number is what this step is about, so it gets the size. */
 @Composable
 fun PhoneField(phone: TextFieldState, invalid: Boolean, onEdit: () -> Unit, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    HideFromRecents()
     LaunchedEffect(phone) { snapshotFlow { phone.text.toString() }.drop(1).collect { onEdit() } }
     val label = stringResource(R.string.phone_label)
     val ink = MaterialTheme.colorScheme.onSurface

@@ -32,7 +32,7 @@ class Notifier(private val base: Context) {
         )
     }
 
-    fun codeArrived() = post(ATTENTION, R.string.notify_code_title, R.string.notify_code_text)
+    fun codeArrived() = post(ATTENTION, R.string.notify_code_title, strings.getString(R.string.notify_code_text))
 
     /** [visible]: the user is looking at the app, which already says all of this. */
     fun onOutcome(outcome: Outcome, notifySuccess: Boolean, visible: Boolean) {
@@ -42,14 +42,14 @@ class Notifier(private val base: Context) {
         }
         if (visible) return
         when (outcome) {
-            Outcome.SignedIn -> if (notifySuccess) post(RESULT, R.string.notify_success_title, R.string.notify_success_text)
+            Outcome.SignedIn -> if (notifySuccess) post(RESULT, R.string.notify_success_title, null)
 
-            is Outcome.NeedsApproval -> post(ATTENTION, R.string.notify_signin_title, R.string.notify_signin_text)
+            is Outcome.NeedsApproval -> post(ATTENTION, R.string.notify_signin_title, strings.getString(R.string.notify_signin_text))
 
             is Outcome.Stopped -> when (outcome.problem) {
-                Problem.AutomationOff -> post(ATTENTION, R.string.notify_signin_title, R.string.notify_signin_text)
+                Problem.AutomationOff -> post(ATTENTION, R.string.notify_signin_title, strings.getString(R.string.notify_signin_text))
 
-                in actionable -> post(ATTENTION, R.string.notify_failed_title, StatusText.explain(outcome.problem))
+                in actionable -> post(ATTENTION, R.string.notify_failed_title, failure(outcome.problem))
 
                 // Some café's portal, a network without internet: not ours to complain about.
                 else -> Unit
@@ -64,7 +64,11 @@ class Notifier(private val base: Context) {
         manager.cancel(RESULT, ID)
     }
 
-    private fun post(channel: String, title: Int, text: Int) {
+    private fun failure(problem: Problem): String =
+        StatusText.reason(problem)?.let { strings.getString(R.string.notify_retry, strings.getString(it)) }
+            ?: strings.getString(StatusText.explain(problem))
+
+    private fun post(channel: String, title: Int, body: String?) {
         if (ContextCompat.checkSelfPermission(base, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             android.os.Build.VERSION.SDK_INT >= 33
         ) {
@@ -76,7 +80,6 @@ class Notifier(private val base: Context) {
             Intent(base, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        val body = strings.getString(text)
         manager.notify(
             channel,
             ID,

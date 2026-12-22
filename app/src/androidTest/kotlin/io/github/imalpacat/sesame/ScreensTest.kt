@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -58,8 +62,10 @@ import io.github.imalpacat.sesame.ui.room.Aim
 import io.github.imalpacat.sesame.ui.room.DoorwayRenderer
 import io.github.imalpacat.sesame.ui.room.FlatPicture
 import io.github.imalpacat.sesame.ui.room.Gaze
+import io.github.imalpacat.sesame.ui.room.LocalRoom
 import io.github.imalpacat.sesame.ui.room.Progress
 import io.github.imalpacat.sesame.ui.room.Room
+import io.github.imalpacat.sesame.ui.room.RoomState
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -147,9 +153,9 @@ class ScreensTest(private val setup: Setup) {
 
     @Test fun homeWaiting() = show("home-waiting") { HomeScreen(Samples.state(AuthPhase.WaitingForNetwork), HomeActions()) }
 
-    @Test fun homeOnline() = show("home-online") { HomeScreen(Samples.state(AuthPhase.SessionValid, signedInHoursAgo = 6), HomeActions()) }
+    @Test fun homeOpenNetwork() = show("home-open") { HomeScreen(Samples.state(AuthPhase.OpenNetwork).copy(trust = null), HomeActions()) }
 
-    @Test fun homeSignedInElsewhere() = show("home-elsewhere") { HomeScreen(Samples.state(AuthPhase.SessionValid), HomeActions()) }
+    @Test fun homeOnline() = show("home-online") { HomeScreen(Samples.state(AuthPhase.SessionValid), HomeActions()) }
 
     @Test fun homeAwaitingCode() = show("home-code") { HomeScreen(Samples.state(AuthPhase.AwaitingCode), HomeActions()) }
 
@@ -262,7 +268,7 @@ class BehaviourTest {
 
     @Test fun approvalNamesTheOperatorBeforeAnythingIsSent() {
         var accepted = false
-        val approval = Approval("*.guest.example", "Test CA", "ab".repeat(32), Samples.state(AuthPhase.AwaitingPortalApproval).trust!!)
+        val approval = Approval("*.guest.example", "ab".repeat(32), Samples.state(AuthPhase.AwaitingPortalApproval).trust!!)
         compose.setContent { Scene { ApprovalDialog(approval, { accepted = true }, {}) } }
         compose.onNodeWithText("guest.example").assertIsDisplayed()
         assertFalse(accepted)
@@ -276,17 +282,15 @@ class BehaviourTest {
         compose.onNodeWithText(text(R.string.access_ask)).assertExists()
     }
 
-    @Test fun aNewSignInIsNotExplainedWithYesterdaysRecord() {
-        val state = Samples.state(AuthPhase.Authenticated, signedInHoursAgo = 0)
-        val behind = state.copy(history = state.history.drop(1))
-        compose.setContent { Scene { HomeScreen(behind, HomeActions()) } }
-        compose.onNodeWithText(text(R.string.state_signed_in_detail)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.action_recheck)).assertIsDisplayed()
+    @Test fun waitingPromisesNothingWhileAutomaticSignInIsOff() {
+        compose.setContent { Scene { HomeScreen(Samples.state(AuthPhase.WaitingForNetwork).copy(automatic = false), HomeActions()) } }
+        compose.onNodeWithText(text(R.string.state_waiting_detail)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.auto_off)).assertExists()
     }
 
-    @Test fun vpnIsNamedInTheTitle() {
+    @Test fun vpnIsNamed() {
         compose.setContent { Scene { HomeScreen(Samples.state(AuthPhase.PortalUnavailable, Problem.BlockedByVpn), HomeActions()) } }
-        compose.onNodeWithText(text(R.string.title_vpn)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.problem_vpn)).assertIsDisplayed()
     }
 
     @Test fun automaticSignInCanBeTurnedBackOnWhereItIsMissed() {
@@ -295,5 +299,22 @@ class BehaviourTest {
         compose.setContent { Scene { HomeScreen(state, HomeActions(setAutomatic = { automatic = it })) } }
         compose.onNodeWithText(text(R.string.auto_off)).performClick()
         assertEquals(true, automatic)
+    }
+
+    @Test fun aQuickCheckLeavesTheDoorAlone() {
+        val room = RoomState()
+        var phase by mutableStateOf(AuthPhase.SessionValid)
+        compose.setContent {
+            Scene { CompositionLocalProvider(LocalRoom provides room) { HomeScreen(Samples.state(phase), HomeActions()) } }
+        }
+        compose.waitForIdle()
+        val open = room.door
+        assertEquals(1f, open.open)
+        compose.mainClock.autoAdvance = false
+        phase = AuthPhase.CheckingNetwork
+        compose.mainClock.advanceTimeBy(500)
+        assertEquals(open, room.door)
+        compose.mainClock.advanceTimeBy(1_000)
+        assertTrue("A long check does show", room.door.open < 1f)
     }
 }

@@ -8,6 +8,9 @@ public enum class AuthPhase(public val kind: Kind) {
     Connected(Kind.Idle),
     CheckingNetwork(Kind.Working),
     SessionValid(Kind.Online),
+
+    /** Online, on a Wi-Fi that has never asked us to sign in. It may be the guest network on a good day, or any other. */
+    OpenNetwork(Kind.Online),
     SignInRequired(Kind.Attention),
     DiscoveringPortal(Kind.Working),
     AwaitingPortalApproval(Kind.Attention),

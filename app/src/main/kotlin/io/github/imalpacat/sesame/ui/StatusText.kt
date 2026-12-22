@@ -8,15 +8,23 @@ import io.github.imalpacat.sesame.core.state.Problem
 
 /** Turns states into words. Every phase and problem has to be handled, which the compiler enforces. */
 object StatusText {
-    /** Names what went wrong where that is known; "needs your attention" alone helps nobody. */
+    /** Names what went wrong where that is known; "can't sign in" alone helps nobody. */
     @StringRes
-    fun title(state: AuthState): Int = when (state.problem.takeIf { state.phase.kind == AuthPhase.Kind.Attention }) {
+    fun title(state: AuthState): Int = when (val problem = state.problem.takeIf { state.phase.kind == AuthPhase.Kind.Attention }) {
+        null -> title(state.phase)
+        Problem.PortalDeclined -> R.string.title_declined
+        Problem.BlockedByVpn -> R.string.state_action
+        Problem.AutomationOff -> R.string.state_signin
+        else -> reason(problem) ?: title(state.phase)
+    }
+
+    /** What happened, for problems whose [explain] text says only what to do about them. */
+    @StringRes
+    fun reason(problem: Problem): Int? = when (problem) {
         Problem.CodeTimeout -> R.string.title_code_timeout
         Problem.PortalRejectedPhone -> R.string.title_no_code
         Problem.StillOffline -> R.string.title_still_offline
-        Problem.BlockedByVpn -> R.string.title_vpn
-        Problem.PortalDeclined -> R.string.title_declined
-        else -> title(state.phase)
+        else -> null
     }
 
     @StringRes
@@ -26,8 +34,8 @@ object StatusText {
         AuthPhase.WifiOff -> R.string.state_wifi_off
         AuthPhase.WaitingForNetwork -> R.string.state_waiting
         AuthPhase.Connected -> R.string.state_connected
-        AuthPhase.CheckingNetwork -> R.string.state_checking
-        AuthPhase.SessionValid -> R.string.state_online
+        AuthPhase.CheckingNetwork, AuthPhase.VerifyingInternet -> R.string.state_checking
+        AuthPhase.SessionValid, AuthPhase.OpenNetwork -> R.string.state_online
         AuthPhase.SignInRequired -> R.string.state_signin
         AuthPhase.DiscoveringPortal -> R.string.state_discovering
         AuthPhase.AwaitingPortalApproval -> R.string.state_approval
@@ -35,48 +43,12 @@ object StatusText {
         AuthPhase.RequestingCode -> R.string.state_requesting
         AuthPhase.AwaitingCode -> R.string.state_awaiting
         AuthPhase.VerifyingCode, AuthPhase.Submitting -> R.string.state_submitting
-        AuthPhase.VerifyingInternet -> R.string.state_verifying
         AuthPhase.Authenticated -> R.string.state_signed_in
         AuthPhase.Expired -> R.string.state_expired
         AuthPhase.NetworkChanged -> R.string.state_changed
         AuthPhase.CertificateMismatch -> R.string.state_certificate
         AuthPhase.PortalUnavailable -> R.string.state_unavailable
         AuthPhase.CoolingDown -> R.string.state_cooldown
-    }
-
-    @StringRes
-    fun detail(phase: AuthPhase): Int = when (phase) {
-        AuthPhase.NotConfigured -> R.string.state_unconfigured_detail
-
-        AuthPhase.WifiOff -> R.string.state_wifi_off_detail
-
-        AuthPhase.WaitingForNetwork -> R.string.state_waiting_detail
-
-        AuthPhase.Connected -> R.string.state_connected_detail
-
-        AuthPhase.SessionValid -> R.string.state_online_detail
-
-        AuthPhase.Authenticated -> R.string.state_signed_in_detail
-
-        AuthPhase.DiscoveringPortal, AuthPhase.PreparingForm -> R.string.state_discovering_detail
-
-        AuthPhase.AwaitingPortalApproval -> R.string.state_approval_detail
-
-        AuthPhase.RequestingCode -> R.string.state_requesting_detail
-
-        AuthPhase.AwaitingCode -> R.string.state_awaiting_detail
-
-        AuthPhase.VerifyingCode, AuthPhase.Submitting -> R.string.state_submitting_detail
-
-        AuthPhase.CheckingNetwork, AuthPhase.VerifyingInternet -> R.string.state_checking_detail
-
-        AuthPhase.NetworkChanged -> R.string.state_changed_detail
-
-        AuthPhase.CertificateMismatch -> R.string.state_certificate_detail
-
-        AuthPhase.SignInRequired, AuthPhase.Expired, AuthPhase.PortalUnavailable,
-        AuthPhase.ActionRequired, AuthPhase.CoolingDown
-        -> R.string.state_signin_detail
     }
 
     @StringRes
@@ -92,7 +64,7 @@ object StatusText {
 
     @StringRes
     fun explain(problem: Problem): Int = when (problem) {
-        Problem.NoTargetNetwork -> R.string.problem_no_network
+        Problem.NoTargetNetwork -> R.string.state_waiting_detail
         Problem.NoInternet -> R.string.problem_no_internet
         Problem.DnsFailure -> R.string.problem_dns
         Problem.PortalUnsupported -> R.string.problem_unsupported

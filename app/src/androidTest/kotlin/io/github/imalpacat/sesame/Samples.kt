@@ -1,8 +1,6 @@
 package io.github.imalpacat.sesame
 
 import io.github.imalpacat.sesame.core.portal.PortalTrust
-import io.github.imalpacat.sesame.core.session.SessionRecord
-import io.github.imalpacat.sesame.core.session.Stamp
 import io.github.imalpacat.sesame.core.state.AuthPhase
 import io.github.imalpacat.sesame.core.state.AuthState
 import io.github.imalpacat.sesame.core.state.Problem
@@ -20,18 +18,10 @@ object Samples {
     private const val DAY = 24 * HOUR
     private val now = System.currentTimeMillis()
 
-    fun state(phase: AuthPhase, problem: Problem? = null, signedInHoursAgo: Long? = null, dark: Boolean = false) = UiState(
+    fun state(phase: AuthPhase, problem: Problem? = null, dark: Boolean = false) = UiState(
         auth = AuthState(phase, problem, retryAfterMillis = if (phase == AuthPhase.CoolingDown) 9 * 60_000L else null),
         onboarded = true,
-        networkName = "Demo-Guest",
-        session = if (phase.isOnline) {
-            SessionRecord(
-                Stamp(now - (signedInHoursAgo ?: 0) * HOUR, 0, 1),
-                exactStart = signedInHoursAgo != null
-            )
-        } else {
-            null
-        },
+        networkName = "LAB-Guest",
         automatic = true,
         approval = null,
         maskedPhone = "138 •••• 0000",
@@ -39,13 +29,13 @@ object Samples {
         theme = if (dark) ThemeChoice.Dark else ThemeChoice.Light,
         notifySuccess = true,
         trust = PortalTrust.OperatorDomain("*.guest.example"),
-        history = history(signedInHoursAgo ?: 6),
+        history = history(hoursAgo = 6),
         wifi = when (phase) {
             AuthPhase.WifiOff -> WifiSummary.Off
             AuthPhase.WaitingForNetwork -> WifiSummary.Disconnected
             else -> if (phase.isOnline) WifiSummary.Validated else WifiSummary.Captive
         },
-        knownGuestNetwork = true
+        knownGuestNetwork = phase != AuthPhase.OpenNetwork
     )
 
     /** One sign-in a day: mostly by itself, once by hand, one day away and one attempt that failed first. */

@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="./docs/assets/banner-en.jpg" alt="Sesame: guest Wi-Fi, signed in for you" width="100%">
+<img src="./docs/assets/banner-en.jpg" alt="Sesame: automatic sign-in for LAB-Guest" width="100%">
 
-<p><strong>Connect to the guest Wi-Fi. Sesame does the rest.</strong><br>
-It enters your number, handles the code, signs in, and checks that you’re really online.</p>
+<p><strong>An Android app that signs in to LAB-Guest automatically</strong><br>
+Join the Wi-Fi, and your phone number and code are filled in</p>
 
 <p>
   <a href="https://github.com/imAlpaCat/sesame/releases/latest"><strong>Download APK</strong></a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#xiaomi--hyperos">Xiaomi setup</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#xiaomi-phones">Xiaomi setup</a> ·
   <a href="./README.md">简体中文</a>
 </p>
 
@@ -22,118 +22,127 @@ It enters your number, handles the code, signs in, and checks that you’re real
 </div>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online, the door is open">
-  <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Waiting for the code, the door is ajar">
+  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online">
+  <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Home: waiting for the code">
   <img src="./docs/assets/screenshots/en-settings.png" width="23%" alt="Settings">
-  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Home at night, in Chinese">
+  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Home, dark theme, in Chinese">
 </p>
 
-<p align="center"><sub>The real app, showing sample data.</sub></p>
+<p align="center"><sub>The actual app, showing sample data</sub></p>
 
 > [!NOTE]
-> The first release is still being verified on hardware, so there is no APK to download yet. You can [build it yourself](#building).
+> No release yet, so there is no APK to download. You can [build it yourself](#building). Signing in with the app open has been verified on the real LAB-Guest. Automatic sign-in with the screen locked is still being verified on a phone.
 
-## Why
+## Features
 
-Some offices make guests sign in to Wi-Fi again whenever they have been away for a while, often every single morning: tap the notification, dismiss a certificate warning, type a number, wait for a text, copy the code, tap sign in. Sesame takes that over.
+After you’ve been disconnected for a while, LAB-Guest may ask you to sign in again: enter a phone number, request a text-message code, submit it. Sesame does this automatically.
 
-- **Silent when you’re online.** It tests the guest Wi-Fi itself, so mobile data can’t fool it.
-- **Start to finish when you’re not.** It reports success only after reaching the internet through the guest Wi-Fi.
-- **No stray texts.** If the system kills the app mid-way, it waits for the code already requested instead of asking for another.
-- **Not resident.** The system wakes it when there is something to do, plus one brief check every two hours as a safety net.
-- **Local.** No server, account or analytics, and no location permission. See [Privacy](./PRIVACY.md#privacy).
+- **Automatic sign-in**: enters your number, requests and fills in the code, submits it, then confirms you’re online.
+- **Only when needed**: if you’re already online, it doesn’t sign in again or request a text.
+- **Two ways to fill in codes**: automatically, or with your confirmation. You can also type the code.
+- **History**: sign-ins over the last seven days and how long each one took.
+- **Clear failures**: what went wrong and how to fix it.
+- **Quick Settings tile and notifications**: sign in from Quick Settings, and get notified of the result.
+- **Interface**: Chinese and English, light and dark.
 
-## One door
+Sesame works only with LAB-Guest, not with other public Wi-Fi.
 
-The home screen is a door. Shut means no internet yet. It opens a little with every step of the sign-in, and stands wide open, light pouring in, once you’re online. The light follows the time of day. The seven small doors below are the last seven days: lit when Sesame signed in by itself, half lit when you did, dark when nobody had to.
+## Usage
 
-The picture is computed live on the phone. Once finished it stops completely and leaves the GPU alone.
+Requires Android 12 or later and a mainland China phone number.
 
-## Quick start
+1. Install the APK, open Sesame and enter your own phone number.
+2. Choose how codes are filled in:
 
-1. Install the APK from [Releases](https://github.com/imAlpaCat/sesame/releases/latest). Android 12 or later.
-2. Enter your own phone number and choose how codes are filled in:
-
-   | Mode | Works in your pocket | SMS permission |
+   | Mode | What happens | SMS permission |
    | --- | --- | --- |
-   | Automatically | Yes | Yes, used only in the minutes a code is expected |
-   | I confirm each time | No, a system sheet needs one tap | No |
+   | Automatically | The code is filled in when the text arrives | Required, used only while waiting for a code |
+   | With confirmation | Tap Allow in the system prompt when the text arrives | Not required |
 
-3. Connect to the guest Wi-Fi. The first time, confirm that the sign-in page belongs to your organisation. You won’t be asked again.
+3. Join LAB-Guest. At the first sign-in, Sesame shows the address of the sign-in page. Check it and tap Yes. You won’t be asked again.
 
-Later versions install over the old one and keep your settings.
+Updates install over the existing app and keep your number and settings.
 
-## Xiaomi / HyperOS
+## Xiaomi phones
 
-By default HyperOS stops apps from being woken in the background, so Sesame would only work while open. **Settings → Background activity** links to each page:
+HyperOS restricts apps from starting in the background by default. Until you change that, Sesame can sign in only while it’s open. In Sesame, go to **Settings → Background activity**:
 
-1. **Autostart**: on.
-2. **Battery saver**: No restrictions.
-3. **Service SMS**: best allowed if codes are filled in automatically. The system may otherwise withhold the code.
+1. **Autostart**: on
+2. **Battery saver**: No restrictions
+3. **Service texts**: allow. Needed only when codes are filled in automatically, so the system doesn’t block them
 
-## Supported networks
+## Compatibility
 
-| Environment | Status |
+| Device | Status |
 | --- | --- |
-| Xiaomi (22127RK46C), Android 16, HyperOS 3 | Foreground sign-in verified on a real guest network; locked-screen and background sign-in not yet |
+| Xiaomi 22127RK46C, Android 16, HyperOS 3 | Sign-in with the app open verified; with the screen locked not verified |
 | Android 16 emulator | UI and background wake-up tests pass |
-| Android 12–15, other brands | Expected to work, not verified on hardware |
+| Other phones, Android 12 or later | Not verified |
 
-Item by item: [test report](./docs/testing/README.md) (in Chinese).
-
-Sesame currently knows one kind of sign-in page: guest portals served from `/inac/guest-wifi-login.html` that use a text-message code. It leaves unknown pages alone. Portals that require an inviter are not supported.
-
-To add another, [write an adapter](./docs/architecture/README.md) (document in Chinese; the interface has two methods).
+See the [test report](./docs/testing/README.md) (in Chinese) for each item.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Wi-Fi connects] --> B{Is this Wi-Fi<br/>online?}
-  B -- yes --> Z[Stay quiet]
-  B -- no --> C[Get the sign-in entry]
-  C --> D[Verify who runs the page]
-  D --> E[Request and receive a code]
-  E --> F[Submit]
-  F --> G{Online now?}
-  G -- yes --> H[Done, note the time]
-  G -- no --> I[Say why]
+  A[Join Wi-Fi] --> B{Online?}
+  B -- yes --> Z[Done]
+  B -- no --> D{LAB-Guest<br/>sign-in page?}
+  D -- no --> Y[Leave it alone]
+  D -- yes --> E[Enter number<br/>request code]
+  E --> F[Fill in code<br/>submit]
+  F --> G{Online?}
+  G -- yes --> H[Signed in]
+  G -- no --> I[Show the reason]
 ```
 
-These pages are often reached by IP address while their certificate names a domain, which is why browsers warn. Sesame remembers the operator domain you confirmed and runs standard certificate verification against it every time.
+- **When it checks**: when Wi-Fi connects, when you open the app, and every two hours. Sesame doesn’t stay running; the system wakes it.
+- **Whether sign-in is needed**: it opens test addresses over the current Wi-Fi. If they respond, you’re online. If they redirect to the sign-in page, sign-in is needed. Mobile data doesn’t affect the result.
+- **How it recognizes LAB-Guest**: by the address of the sign-in page (`/inac/guest-wifi-login.html`) and the site certificate you confirmed. It doesn’t read the Wi-Fi name, so it needs no location permission.
+- **The certificate warning**: the sign-in page is opened by IP address while its certificate names a domain, so browsers show a warning and you have to tap Continue. Sesame checks the domain in the certificate directly and sends your number only if it matches the one you confirmed.
+
+See [Architecture](./docs/architecture/README.md) (in Chinese) for details.
+
+## Privacy
+
+- No server, accounts, ads or analytics.
+- Your number is encrypted on your phone and sent only to the sign-in page you confirmed.
+- Codes are discarded after use and never saved.
+
+See [Privacy](./PRIVACY.md#privacy).
 
 ## FAQ
 
-<details><summary><strong>How does it know that a new sign-in is needed?</strong></summary>
+<details><summary><strong>How often do I have to sign in again?</strong></summary>
 
-It asks the network, not the clock. Android tests every Wi-Fi it joins and wakes Sesame when one wants a sign-in; Sesame also checks when you open it and every two hours. Each check really reaches for the internet over that Wi-Fi: if it works, nothing happens; if it is redirected to the sign-in page, it signs in. How long access lasts is up to the network, and Sesame does not guess.
+LAB-Guest decides, and there’s no fixed interval. Sesame doesn’t estimate it. It checks whether you’re actually online each time.
 </details>
 
 <details><summary><strong>Why does it say “Try again later”?</strong></summary>
 
-To avoid repeated texts, automatic requests are at least 15 minutes apart, ten a day at most. If a text did not lead to a working connection, none is requested automatically for six hours. Tapping “Sign in now” only needs a one-minute gap.
+To avoid repeated texts, automatic sign-in waits at least 15 minutes before requesting another code, with at most 10 a day. If a text arrived but sign-in still failed, no code is requested automatically for 6 hours. When you tap “Sign in” or “Try again”, the wait is 1 minute.
 </details>
 
-<details><summary><strong>It stopped working after I force-stopped it.</strong></summary>
+<details><summary><strong>The text arrived but the code wasn’t filled in</strong></summary>
 
-Android delivers nothing to a force-stopped app until you open it again. Opening it once is enough.
+On Xiaomi phones, allow service texts. See [Xiaomi phones](#xiaomi-phones). You can also type the code on the home screen.
 </details>
 
-<details><summary><strong>Can it get around payment or access limits?</strong></summary>
+<details><summary><strong>It stopped signing in after a force stop</strong></summary>
 
-No. It does what you would do on the page by hand, for networks you may use and with your own number.
+Android doesn’t wake apps that were force-stopped. Open Sesame once to resume.
 </details>
 
-## Limitations
+## Known limitations
 
-- If a VPN does not let other apps bypass it, it has to be off while signing in. Sesame says so.
-- “I confirm each time” needs Google Play services. Without it, let Sesame fill in codes automatically or type the code.
-- Mainland China phone numbers only, for now.
-- Android 11 and earlier are not supported.
+- Mainland China phone numbers only.
+- Sign-in may fail while a VPN is on. Turn it off first.
+- “With confirmation” requires Google Play services. Without them, use “Automatically” or type the code.
+- If the sign-in page requires an inviter, automatic sign-in isn’t possible.
 
 ## Building
 
-JDK 21 and Android SDK 37.2.
+Requires JDK 21 and Android SDK 37.2.
 
 ```sh
 git clone https://github.com/imAlpaCat/sesame.git
@@ -141,12 +150,13 @@ cd sesame
 ./gradlew :core:test :app:assembleDebug
 ```
 
-Kotlin, Jetpack Compose, Material 3, Coroutines, DataStore, WorkManager, OkHttp. See the [test report](./docs/testing/README.md) for what has been verified and how.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+Built with Kotlin, Jetpack Compose, Material 3, Coroutines, DataStore, WorkManager and OkHttp.
 
 ## Roadmap
 
-- More kinds of sign-in pages; redacted page structures are welcome
+- Verify automatic sign-in with the screen locked, then publish the first release
 - A home-screen widget
-- Phone numbers from other regions
 
 [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md) · [Design](./docs/design/README.md) · [Security](./SECURITY.md) · [MIT License](./LICENSE)
