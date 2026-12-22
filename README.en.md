@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./docs/assets/banner-en.svg" alt="Tidepass: guest Wi-Fi, signed in daily" width="100%">
+<img src="./docs/assets/banner-en.jpg" alt="Sesame: guest Wi-Fi, signed in for you" width="100%">
 
-<p><strong>Connect to the guest Wi-Fi. Tidepass does the rest.</strong><br>
+<p><strong>Connect to the guest Wi-Fi. Sesame does the rest.</strong><br>
 It enters your number, handles the code, signs in, and checks that you’re really online.</p>
 
 <p>
@@ -13,7 +13,7 @@ It enters your number, handles the code, signs in, and checks that you’re real
 </p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=0B6470" alt="Release"></a>
+  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
   <a href="https://github.com/imAlpaCat/tidepass/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/tidepass/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-338548?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 12+">
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/tidepass?label=License&amp;style=flat-square" alt="License"></a>
@@ -22,10 +22,10 @@ It enters your number, handles the code, signs in, and checks that you’re real
 </div>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online">
-  <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Waiting for the code">
+  <img src="./docs/assets/screenshots/en-online.png" width="23%" alt="Home: online, the door is open">
+  <img src="./docs/assets/screenshots/en-code.png" width="23%" alt="Waiting for the code, the door is ajar">
   <img src="./docs/assets/screenshots/en-settings.png" width="23%" alt="Settings">
-  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Dark theme, Chinese">
+  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="Home at night, in Chinese">
 </p>
 
 <p align="center"><sub>The real app, showing sample data.</sub></p>
@@ -35,13 +35,19 @@ It enters your number, handles the code, signs in, and checks that you’re real
 
 ## Why
 
-Some offices make guests sign in to Wi-Fi again whenever they have been away for a while, often every single morning: tap the notification, dismiss a certificate warning, type a number, wait for a text, copy the code, tap sign in. Tidepass takes that over.
+Some offices make guests sign in to Wi-Fi again whenever they have been away for a while, often every single morning: tap the notification, dismiss a certificate warning, type a number, wait for a text, copy the code, tap sign in. Sesame takes that over.
 
 - **Silent when you’re online.** It tests the guest Wi-Fi itself, so mobile data can’t fool it.
 - **Start to finish when you’re not.** It reports success only after reaching the internet through the guest Wi-Fi.
 - **No stray texts.** If the system kills the app mid-way, it waits for the code already requested instead of asking for another.
 - **Not resident.** The system wakes it when there is something to do, plus one brief check every two hours as a safety net.
 - **Local.** No server, account or analytics, and no location permission. See [Privacy](./PRIVACY.md#privacy).
+
+## One door
+
+The home screen is a door. Shut means no internet yet. It opens a little with every step of the sign-in, and stands wide open, light pouring in, once you’re online. The light follows the time of day. The seven small doors below are the last seven days: lit when Sesame signed in by itself, half lit when you did, dark when nobody had to.
+
+The picture is computed live on the phone. Once finished it stops completely and leaves the GPU alone.
 
 ## Quick start
 
@@ -50,8 +56,8 @@ Some offices make guests sign in to Wi-Fi again whenever they have been away for
 
    | Mode | Works in your pocket | SMS permission |
    | --- | --- | --- |
-   | Hands-free | Yes | Yes, used only in the minutes a code is expected |
-   | Tap each time | No, a system sheet needs one tap | No |
+   | Automatically | Yes | Yes, used only in the minutes a code is expected |
+   | I confirm each time | No, a system sheet needs one tap | No |
 
 3. Connect to the guest Wi-Fi. The first time, confirm that the sign-in page belongs to your organisation. You won’t be asked again.
 
@@ -59,11 +65,11 @@ Later versions install over the old one and keep your settings.
 
 ## Xiaomi / HyperOS
 
-By default HyperOS stops apps from being woken in the background, so Tidepass would only work while open. **Settings → Background activity** links to each page:
+By default HyperOS stops apps from being woken in the background, so Sesame would only work while open. **Settings → Background activity** links to each page:
 
 1. **Autostart**: on.
 2. **Battery saver**: No restrictions.
-3. **Service SMS**: best allowed if you use hands-free mode. The system may otherwise withhold the code.
+3. **Service SMS**: best allowed if codes are filled in automatically. The system may otherwise withhold the code.
 
 ## Supported networks
 
@@ -75,7 +81,7 @@ By default HyperOS stops apps from being woken in the background, so Tidepass wo
 
 Item by item: [test report](./docs/testing/README.md) (in Chinese).
 
-Tidepass currently knows one kind of sign-in page: guest portals served from `/inac/guest-wifi-login.html` that use a text-message code. It leaves unknown pages alone. Portals that require an inviter are not supported.
+Sesame currently knows one kind of sign-in page: guest portals served from `/inac/guest-wifi-login.html` that use a text-message code. It leaves unknown pages alone. Portals that require an inviter are not supported.
 
 To add another, [write an adapter](./docs/architecture/README.md) (document in Chinese; the interface has two methods).
 
@@ -94,13 +100,13 @@ flowchart LR
   G -- no --> I[Say why]
 ```
 
-These pages are often reached by IP address while their certificate names a domain, which is why browsers warn. Tidepass remembers the operator domain you confirmed and runs standard certificate verification against it every time.
+These pages are often reached by IP address while their certificate names a domain, which is why browsers warn. Sesame remembers the operator domain you confirmed and runs standard certificate verification against it every time.
 
 ## FAQ
 
 <details><summary><strong>How does it know that a new sign-in is needed?</strong></summary>
 
-It asks the network, not the clock. Android tests every Wi-Fi it joins and wakes Tidepass when one wants a sign-in; Tidepass also checks when you open it and every two hours. Each check really reaches for the internet over that Wi-Fi: if it works, nothing happens; if it is redirected to the sign-in page, it signs in. How long access lasts is up to the network, and Tidepass does not guess.
+It asks the network, not the clock. Android tests every Wi-Fi it joins and wakes Sesame when one wants a sign-in; Sesame also checks when you open it and every two hours. Each check really reaches for the internet over that Wi-Fi: if it works, nothing happens; if it is redirected to the sign-in page, it signs in. How long access lasts is up to the network, and Sesame does not guess.
 </details>
 
 <details><summary><strong>Why does it say “Try again later”?</strong></summary>
@@ -120,8 +126,8 @@ No. It does what you would do on the page by hand, for networks you may use and 
 
 ## Limitations
 
-- If a VPN does not let other apps bypass it, it has to be off while signing in. Tidepass says so.
-- “Tap each time” needs Google Play services. Without it, use hands-free mode or type the code.
+- If a VPN does not let other apps bypass it, it has to be off while signing in. Sesame says so.
+- “I confirm each time” needs Google Play services. Without it, let Sesame fill in codes automatically or type the code.
 - Mainland China phone numbers only, for now.
 - Android 11 and earlier are not supported.
 

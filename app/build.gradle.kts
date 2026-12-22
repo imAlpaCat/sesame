@@ -8,11 +8,11 @@ plugins {
 }
 
 /**
- * Signing material never lives in the repository. Locally it comes from the file named by TIDEPASS_KEYSTORE_PROPERTIES
+ * Signing material never lives in the repository. Locally it comes from the file named by SESAME_KEYSTORE_PROPERTIES
  * (or keystore.properties, git-ignored); in CI from environment variables filled from repository secrets.
  */
 val signing = Properties().apply {
-    val path = providers.environmentVariable("TIDEPASS_KEYSTORE_PROPERTIES").orNull ?: "keystore.properties"
+    val path = providers.environmentVariable("SESAME_KEYSTORE_PROPERTIES").orNull ?: "keystore.properties"
     rootProject.file(path).takeIf { it.isFile }?.inputStream()?.use(::load)
 }
 fun signingValue(property: String, variable: String): String? = signing.getProperty(property) ?: providers.environmentVariable(variable).orNull
@@ -22,12 +22,12 @@ val versionMinor = 0
 val versionPatch = 0
 
 android {
-    namespace = "io.github.imalpacat.tidepass"
+    namespace = "io.github.imalpacat.sesame"
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "io.github.imalpacat.tidepass"
+        applicationId = "io.github.imalpacat.sesame"
         minSdk = 31
         targetSdk = 36
         versionCode = versionMajor * 10_000 + versionMinor * 100 + versionPatch
@@ -37,14 +37,14 @@ android {
         androidResources.localeFilters += listOf("zh-rCN", "en")
     }
 
-    val keystore = signingValue("storeFile", "TIDEPASS_KEYSTORE_FILE")
+    val keystore = signingValue("storeFile", "SESAME_KEYSTORE_FILE")
     signingConfigs {
         if (keystore != null) {
             create("release") {
                 storeFile = file(keystore)
-                storePassword = signingValue("storePassword", "TIDEPASS_KEYSTORE_PASSWORD")
-                keyAlias = signingValue("keyAlias", "TIDEPASS_KEY_ALIAS")
-                keyPassword = signingValue("keyPassword", "TIDEPASS_KEY_PASSWORD")
+                storePassword = signingValue("storePassword", "SESAME_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "SESAME_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "SESAME_KEY_PASSWORD")
             }
         }
     }

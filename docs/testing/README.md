@@ -31,7 +31,8 @@ Xiaomi 22127RK46C，Android 16（API 36），HyperOS OS3.0.304.0，系统语言�
 | 内容 | 在哪跑 | 结果 |
 | --- | --- | --- |
 | 核心流程：对着模拟门户走完整登录，包括失败、断线、重启、限流 | JVM | 41 项通过 |
-| 界面：13 个画面 × 7 种屏幕、字号、语言、深浅色，检查文字截断和可点区域 | Android 12 和 16 模拟器，CI | 通过 |
+| 界面：17 个画面 × 7 种屏幕、字号、语言、深浅色，检查文字截断和可点区域 | Android 12 和 16 模拟器，CI | 通过 |
+| 画面静止后不再绘制：3 秒内 0 帧（`dumpsys gfxinfo`） | Android 16 模拟器，手动 | 通过 |
 | 手机号加密、系统证书校验 | Android 12 和 16 模拟器，CI | 通过 |
 | 正式签名的 1.0.0 覆盖安装为 1.0.1（仅改版本号的测试包）：手机号、语言、权限保留；降级被拒绝 | Android 16 模拟器，手动 | 通过 |
 | 杀掉进程后被系统唤醒，且不循环（[`test-wake.sh`](../../scripts/test-wake.sh)） | Android 16 模拟器 | 通过 |
@@ -49,7 +50,7 @@ bash scripts/test-wake.sh     # 需要先在模拟器里完成初始设置
 真机上用 debug 版本，并查看脱敏日志：
 
 ```sh
-adb logcat -s Tidepass
+adb logcat -s Sesame
 ```
 
 一次正常的登录是：`captive` → `code: requested` → `code: arrived by …` → `submit` → `online: confirmed` → `run: …, SignedIn`。

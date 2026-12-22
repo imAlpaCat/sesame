@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./docs/assets/banner.svg" alt="潮信 Tidepass：访客 Wi-Fi，每天自动登录" width="100%">
+<img src="./docs/assets/banner.jpg" alt="芝麻 Sesame：访客 Wi-Fi，自动登录" width="100%">
 
-<p><strong>连上访客 Wi-Fi，剩下的交给潮信。</strong><br>
+<p><strong>连上访客 Wi-Fi，剩下的交给芝麻。</strong><br>
 自动填手机号、收验证码、登录，并确认真的能上网。</p>
 
 <p>
@@ -13,7 +13,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=0B6470" alt="Release"></a>
+  <a href="https://github.com/imAlpaCat/tidepass/releases/latest"><img src="https://img.shields.io/github/v/release/imAlpaCat/tidepass?label=Release&amp;style=flat-square&amp;color=1D1B1A" alt="Release"></a>
   <a href="https://github.com/imAlpaCat/tidepass/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/imAlpaCat/tidepass/ci.yml?branch=main&amp;label=CI&amp;style=flat-square&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-338548?style=flat-square&amp;logo=android&amp;logoColor=white" alt="Android 12+">
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/imAlpaCat/tidepass?label=License&amp;style=flat-square" alt="License"></a>
@@ -22,10 +22,10 @@
 </div>
 
 <p align="center">
-  <img src="./docs/assets/screenshots/zh-online.png" width="23%" alt="首页：可以正常上网">
-  <img src="./docs/assets/screenshots/zh-code.png" width="23%" alt="等待验证码短信">
+  <img src="./docs/assets/screenshots/zh-online.png" width="23%" alt="首页：可以上网，门开着">
+  <img src="./docs/assets/screenshots/zh-code.png" width="23%" alt="等验证码，门开了一条缝">
   <img src="./docs/assets/screenshots/zh-settings.png" width="23%" alt="设置">
-  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="深色模式">
+  <img src="./docs/assets/screenshots/zh-online-dark.png" width="23%" alt="夜里的首页">
 </p>
 
 <p align="center"><sub>应用实际界面，内容为示例数据。</sub></p>
@@ -35,13 +35,19 @@
 
 ## 它解决什么问题
 
-有些办公场所的访客 Wi-Fi 离开一阵子再回来，就要重新登录，常常每天早上都来一遍：点通知、忽略证书提示、填手机号、等短信、抄验证码、点登录。潮信把这件事接过来。
+有些办公场所的访客 Wi-Fi 离开一阵子再回来，就要重新登录，常常每天早上都来一遍：点通知、忽略证书提示、填手机号、等短信、抄验证码、点登录。芝麻把这件事接过来。
 
 - **已经能上网时，什么都不做。** 只检查这个 Wi-Fi 本身。手机同时开着移动数据，也不会误判。
-- **需要登录时，从头做到尾。** 只有从访客 Wi-Fi 真正访问到互联网，才会告诉你“登录好了”。
+- **需要登录时，从头做到尾。** 只有从访客 Wi-Fi 真正访问到互联网，才会告诉你“可以上网”。
 - **不会乱发短信。** 应用被系统杀掉后重启，会继续等上一条验证码，而不是再申请一条。
 - **不常驻。** 由系统在需要时唤醒，另外每 2 小时简短检查一次，防止漏掉。
 - **资料留在手机上。** 没有服务器、账号和统计，也不需要定位权限。详见[隐私说明](./PRIVACY.md)。
+
+## 一扇门
+
+首页只有一扇门。门关着，说明还上不了网；登录每走一步，门就多开一点；门全开，光照进来，就是能上网了。光的颜色跟着一天里的时间变。底部七扇小门是最近七天：全亮是自动登录，半亮是你手动登录，暗着是那天没有登录。
+
+画面由手机实时计算。画好之后完全停下，不再占用显卡。
 
 ## 快速开始
 
@@ -50,8 +56,8 @@
 
    | 方式 | 手机在口袋里能登录吗 | 需要短信权限吗 |
    | --- | --- | --- |
-   | 全自动 | 能 | 需要，只在等验证码的几分钟里使用 |
-   | 每次点一下 | 不能，要点一次系统弹窗 | 不需要 |
+   | 自动填写 | 能 | 需要，只在等验证码的几分钟里使用 |
+   | 每次由我确认 | 不能，要点一次系统弹窗 | 不需要 |
 
 3. 连接访客 Wi-Fi。第一次登录时，确认登录页属于你的机构。以后不再询问。
 
@@ -59,11 +65,11 @@
 
 ## 小米 / HyperOS 设置
 
-HyperOS 默认不允许应用被后台唤醒，不改设置就只能在打开应用时登录。在潮信的“设置 → 后台运行”里可以直接跳到对应页面：
+HyperOS 默认不允许应用被后台唤醒，不改设置就只能在打开应用时登录。在芝麻的“设置 → 后台运行”里可以直接跳到对应页面：
 
 1. **自启动**：打开。
 2. **省电策略**：选“无限制”。
-3. **通知类短信**：使用“全自动”时，建议在权限管理里允许。有些情况下系统会拦下验证码短信。
+3. **通知类短信**：使用“自动填写”时，建议在权限管理里允许。有些情况下系统会拦下验证码短信。
 
 ## 支持哪些网络
 
@@ -75,7 +81,7 @@ HyperOS 默认不允许应用被后台唤醒，不改设置就只能在打开应
 
 逐项结果见[测试报告](./docs/testing/README.md)。
 
-潮信目前认识一种登录页：地址中带有 `/inac/guest-wifi-login.html`、用短信验证码登录的访客门户。遇到不认识的登录页，它不会做任何操作。需要填写邀请人的门户也不支持。
+芝麻目前认识一种登录页：地址中带有 `/inac/guest-wifi-login.html`、用短信验证码登录的访客门户。遇到不认识的登录页，它不会做任何操作。需要填写邀请人的门户也不支持。
 
 要支持其他登录页，可以[写一个适配器](./docs/architecture/README.md#支持其他登录页)。
 
@@ -94,13 +100,13 @@ flowchart LR
   G -- 不能 --> I[说明原因]
 ```
 
-登录页常用 IP 地址访问，证书上却是域名，所以浏览器会提示“证书不匹配”。潮信记住你确认过的机构域名，每次按它做标准校验，不需要你再点“继续”。细节见[架构文档](./docs/architecture/README.md)和[可行性报告](./docs/architecture/feasibility.md)。
+登录页常用 IP 地址访问，证书上却是域名，所以浏览器会提示“证书不匹配”。芝麻记住你确认过的机构域名，每次按它做标准校验，不需要你再点“继续”。细节见[架构文档](./docs/architecture/README.md)和[可行性报告](./docs/architecture/feasibility.md)。
 
 ## 常见问题
 
 <details><summary><strong>它怎么知道该重新登录了？</strong></summary>
 
-看网络本身，不看时间。连上 Wi-Fi 时系统会检测，一旦发现需要登录就唤醒潮信；打开应用时、以及每 2 小时也会检查一次。每次都从这个 Wi-Fi 实际访问互联网：能上网就什么都不做，被转到登录页才登录。访客登录能保持多久由网络决定，潮信不去猜。
+看网络本身，不看时间。连上 Wi-Fi 时系统会检测，一旦发现需要登录就唤醒芝麻；打开应用时、以及每 2 小时也会检查一次。每次都从这个 Wi-Fi 实际访问互联网：能上网就什么都不做，被转到登录页才登录。访客登录能保持多久由网络决定，芝麻不去猜。
 </details>
 
 <details><summary><strong>为什么提示“稍后再试”？</strong></summary>
@@ -120,13 +126,13 @@ Android 规定，被强行停止的应用在再次打开之前收不到任何系
 
 <details><summary><strong>可以用来绕过付费或限制吗？</strong></summary>
 
-不可以。潮信做的事和你在登录页上手动操作完全一样，只适用于你有权使用的网络和你本人的手机号。
+不可以。芝麻做的事和你在登录页上手动操作完全一样，只适用于你有权使用的网络和你本人的手机号。
 </details>
 
 ## 已知限制
 
-- 登录时如果 VPN 不允许其他应用绕过它，需要先关掉 VPN。潮信会提示。
-- “每次点一下”依赖 Google Play 服务。没有它时请用“全自动”或手动输入。
+- 登录时如果 VPN 不允许其他应用绕过它，需要先关掉 VPN。芝麻会提示。
+- “每次由我确认”依赖 Google Play 服务。没有它时请用“自动填写”或手动输入。
 - 目前只支持中国大陆手机号。
 - 不支持 Android 11 及更早的版本。
 

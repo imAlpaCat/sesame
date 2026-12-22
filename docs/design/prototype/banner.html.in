@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>banner</title>
+<style>body{margin:0;width:1280px;height:420px;overflow:hidden;position:relative;font-family:"MiSans","Noto Sans SC","Microsoft YaHei UI",sans-serif;color:#f8f1e6}
+canvas{position:absolute;inset:0;width:100%;height:100%}div{position:absolute;left:96px;top:128px}svg{width:46px;display:block;margin-bottom:26px}
+h1{margin:0;font-size:54px;font-weight:300;line-height:1.2}p{margin:12px 0 0;font-size:21px;color:#efe8dc}</style>
+<canvas></canvas><div><svg viewBox="25 21 58 66" fill="#f8efdf"><path d="M83 21V54H49.5a16.5 16.5 0 0 1 0-33Z"/><path d="M25 54V87H58.5a16.5 16.5 0 0 0 0-33Z"/></svg><h1></h1><p></p></div>
+<script>/*SCENE*/
+const en=location.search.includes('en');document.querySelector('h1').textContent=en?'Sesame':'芝麻 Sesame';document.querySelector('p').textContent=en?'Guest Wi-Fi, signed in for you':'访客 Wi-Fi，自动登录';
+const draw=createScene(document.querySelector('canvas'));for(let i=0;i<48;i++)draw({...HOURS.night,uOpen:.62,uPar:0,uFloorY:-.62,uZoom:1.75,uPan:1.5},2,i);</script>

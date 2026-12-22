@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 25 48 58" role="img" aria-label="Tidepass"><g fill="currentColor"><path d="M34,49 A20,20 0 0 1 74,49 L74,52.5 C68,60.5 61,61.5 54,55.5 C47,49.5 40,50.5 34,57.5 Z"/><path d="M34,63.5 C40,56.5 47,55.5 54,61.5 C61,67.5 68,66.5 74,58.5 L74,75 A4,4 0 0 1 70,79 L38,79 A4,4 0 0 1 34,75 Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 21 58 66" role="img" aria-label="芝麻 Sesame">
+  <path fill="#1D1B1A" d="M83 21V54H49.5a16.5 16.5 0 0 1 0-33Z"/>
+  <path fill="#1D1B1A" d="M25 54V87H58.5a16.5 16.5 0 0 0 0-33Z"/>
+</svg>

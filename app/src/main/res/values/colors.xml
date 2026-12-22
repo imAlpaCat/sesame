@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#0B6470</color>
-    <color name="icon_background">#0B4650</color>
-    <color name="window">#F4F7F7</color>
+    <color name="brand">#1D1B1A</color>
+    <color name="icon_background">#1F1D1C</color>
+    <!-- The bare wall, so the splash screen turns into the room without a flash. -->
+    <color name="window">#9FB2C3</color>
 </resources>

@@ -8,7 +8,7 @@
 - 证书的公开指纹在 [`scripts/release-certificate.sha256`](../scripts/release-certificate.sha256)。发布流程会核对，不一致就停止。
 - 没有配置密钥时，构建结果是未签名的。构建脚本不会退回到临时密钥。
 
-本地签名：新建 `keystore.properties`（已被 git 忽略），或把环境变量 `TIDEPASS_KEYSTORE_PROPERTIES` 指向仓库外的文件：
+本地签名：新建 `keystore.properties`（已被 git 忽略），或把环境变量 `SESAME_KEYSTORE_PROPERTIES` 指向仓库外的文件：
 
 ```properties
 storeFile=D:/keys/tidepass-release.jks
@@ -17,7 +17,7 @@ keyAlias=tidepass
 keyPassword=…
 ```
 
-CI 签名：仓库的 `release` 环境中配置四个 secret：`TIDEPASS_KEYSTORE_BASE64`、`TIDEPASS_KEYSTORE_PASSWORD`、`TIDEPASS_KEY_ALIAS`、`TIDEPASS_KEY_PASSWORD`。该环境只对 `v*.*.*` 标签开放。
+CI 签名：仓库的 `release` 环境中配置四个 secret：`TIDEPASS_KEYSTORE_BASE64`、`TIDEPASS_KEYSTORE_PASSWORD`、`TIDEPASS_KEY_ALIAS`、`TIDEPASS_KEY_PASSWORD`（项目早期的名字，沿用以免重新配置）。该环境只对 `v*.*.*` 标签开放。
 
 ## 构建类型
 
@@ -39,4 +39,4 @@ CI 签名：仓库的 `release` 环境中配置四个 secret：`TIDEPASS_KEYSTOR
 
 ## 数据迁移
 
-设置保存在一个带 `schema` 字段的 JSON 文档里（[`AppData`](../app/src/main/kotlin/io/github/imalpacat/tidepass/data/Settings.kt)）。新增字段给出默认值即可；改名或改变含义时，增加 `schema` 并在读取时转换。枚举值写进了文件，不要改名。
+设置保存在一个带 `schema` 字段的 JSON 文档里（[`AppData`](../app/src/main/kotlin/io/github/imalpacat/sesame/data/Settings.kt)）。新增字段给出默认值即可；改名或改变含义时，增加 `schema` 并在读取时转换。枚举值写进了文件，不要改名。

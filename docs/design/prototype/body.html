@@ -1,0 +1,27 @@
+<main class="stage"><section class="phone dark" id="ph" data-at="home" aria-label="手机界面原型">
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="bar" aria-hidden="true"><span id="clk">08:52</span><svg width="42" height="16" viewBox="0 0 42 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"><path d="M2 5.500a10.500 10.500 0 0 1 14 0M4.700 8.700a6.300 6.300 0 0 1 8.600 0M9 12.300v.01"/><rect x="24" y="3.500" width="15" height="9" rx="2.500"/><path d="M27 6.500v3M30 6.500v3M33 6.500v3"/></svg></div>
+<div class="view on" id="home">
+ <div class="top"><span class="mark"><svg viewBox="25 21 58 66" id="mk" aria-hidden="true"></svg>芝麻</span><button class="ic" id="toS" aria-label="设置"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/></svg></button></div>
+ <div class="head sw" id="hd" aria-live="polite"><h1 id="t1"></h1><p id="t2"></p></div>
+ <button class="door" id="dr" aria-label="重新检查"></button>
+ <div class="foot" id="f-online"><button class="wk" id="toR"><span class="wkh"><b>最近七天</b><span>登录记录</span></span><span class="days" id="days"></span></button></div>
+ <div class="foot" id="f-login"><button class="btn" data-do="play">登录</button></div>
+ <div class="foot" id="f-work"><button class="txt" data-do="stop">停止</button></div>
+ <div class="foot" id="f-code"><div class="code" id="doors"><input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="验证码，收到短信会自动填写"></div><button class="txt" data-do="stop">停止</button></div>
+ <div class="foot" id="f-fail"><button class="btn" data-do="play">再试一次</button><button class="txt" data-do="phone">检查手机号</button></div>
+ <div class="foot" id="f-o1"><button class="btn" data-do="o2">开始</button></div>
+ <div class="foot" id="f-o2"><input class="num" id="num" inputmode="numeric" placeholder="138 0000 0000" maxlength="13" aria-label="手机号"><button class="btn" id="n2" data-do="o3" disabled>下一步</button></div>
+ <div class="foot" id="f-o3" role="radiogroup" aria-label="验证码怎么填"><button class="opt" role="radio" aria-checked="true">自动填写<small>锁屏时也能登录，需要短信权限</small></button><button class="opt" role="radio" aria-checked="false">每次由我确认<small>系统弹窗，点一下就填好</small></button><button class="btn" data-do="play">完成并登录</button></div>
+</div>
+<div class="view" id="settings"><div class="top" style="left:16px"><button class="ic" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M5 9.500l7 7 7-7"/></svg></button></div><div class="page"><h1>设置</h1>
+ <button class="row" role="switch" aria-checked="true" id="auto"><span>自动登录</span><span class="tg"></span></button><button class="row"><span>手机号</span><span>尾号 0000</span></button><button class="row"><span>验证码</span><span>自动填写</span></button><button class="row"><span>登录页</span><span>已确认</span></button>
+ <div class="gap"></div><button class="row"><span>后台运行</span><span>没有限制</span></button><button class="row" role="switch" aria-checked="false"><span>登录成功时通知</span><span class="tg"></span></button>
+ <div class="gap"></div><button class="row" id="sky"><span>外观</span><span id="skyv">夜晚</span></button><button class="row"><span>语言</span><span>简体中文</span></button>
+ <div class="gap"></div><button class="row"><span>诊断信息</span><span></span></button><button class="row"><span>隐私说明</span><span></span></button><button class="row"><span>开源仓库</span><span></span></button><button class="row"><span>版本</span><span>1.0.0</span></button><button class="row"><span>清除个人数据</span><span></span></button></div></div>
+<div class="view" id="records"><div class="top" style="left:16px"><button class="ic" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="M5 14.500l7-7 7 7"/></svg></button></div><div class="page"><h1>登录记录</h1><div id="recs"></div></div></div>
+</section>
+<aside class="panel"><div><h2>先看这个</h2><button class="go" id="pl">播放一次完整登录</button></div>
+<div><h2>状态</h2><div class="seg" id="st"></div></div><div><h2>一天里的光</h2><div class="seg" id="hr"></div></div><div><h2>页面</h2><div class="seg" id="pg"></div></div>
+<div><h2>图标</h2><div class="icons" id="icons"></div><div class="seg" id="tn" style="margin-top:14px"></div></div>
+<div><h2>通知</h2><div class="note"><svg viewBox="25 21 58 66" id="mk2" aria-hidden="true"></svg><b>可以上网了</b><time>08:52</time><p>访客 Wi-Fi 已自动登录</p></div></div></aside></main>
