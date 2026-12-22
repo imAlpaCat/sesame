@@ -89,7 +89,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # Real SMS broadcasts need a sender outside the app, so that part has its own script.
           script: |
-            ./gradlew :app:connectedDebugAndroidTest :app:installDebug :app:installDebugAndroidTest
+            ./gradlew :app:connectedDebugAndroidTest
             bash scripts/test-sms.sh emulator-5554
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
