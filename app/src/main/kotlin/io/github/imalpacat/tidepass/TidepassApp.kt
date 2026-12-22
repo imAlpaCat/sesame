@@ -57,7 +57,7 @@ class AppContainer(private val context: Context) {
     val store = AppStore(context)
     val vault = PhoneVault()
     val diagnostics = Diagnostics()
-    val codes = VerificationCodes(context) { store.current().codeAccess }
+    val codes = VerificationCodes(context, diagnostics) { store.current().codeAccess }
     val scheduler = BackgroundScheduler(context)
     val notifier = Notifier(context)
     private val tls = PortalTls()

@@ -16,6 +16,7 @@ import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import io.github.imalpacat.tidepass.core.flow.CodeListener
 import io.github.imalpacat.tidepass.core.flow.CodeSource
+import io.github.imalpacat.tidepass.core.flow.FlowLog
 import io.github.imalpacat.tidepass.core.sms.GuestCode
 import io.github.imalpacat.tidepass.core.sms.GuestCodeParser
 import io.github.imalpacat.tidepass.data.CodeAccess
@@ -28,7 +29,12 @@ import kotlinx.coroutines.flow.asStateFlow
  * Brings together every channel the user allowed. Nothing is registered outside [open]..close, so the app
  * is deaf to messages except during the minutes it is waiting for a code it asked for.
  */
-class VerificationCodes(private val context: Context, private val access: suspend () -> CodeAccess) : CodeSource {
+class VerificationCodes(
+    private val context: Context,
+    /** Told which way a code came in, never the code. */
+    private val log: FlowLog = FlowLog { _, _ -> },
+    private val access: suspend () -> CodeAccess
+) : CodeSource {
     private class Window(val parser: GuestCodeParser, val codes: Channel<GuestCode>)
 
     @Volatile private var window: Window? = null
@@ -62,7 +68,12 @@ class VerificationCodes(private val context: Context, private val access: suspen
     fun enterManually(text: String): Boolean {
         val digits = text.filter(Char::isDigit)
         if (digits.length !in 4..8) return false
-        return window?.codes?.trySend(GuestCode(digits))?.isSuccess ?: false
+        return window?.accept(GuestCode(digits), "typed") ?: false
+    }
+
+    private fun Window.accept(code: GuestCode, way: String): Boolean {
+        log.note("code", "arrived by $way")
+        return codes.trySend(code).isSuccess
     }
 
     fun onConsentShown() {
@@ -70,14 +81,14 @@ class VerificationCodes(private val context: Context, private val access: suspen
     }
 
     fun onConsentGranted(message: String) {
-        window?.let { open -> open.parser.parse(message)?.let(open.codes::trySend) }
+        window?.let { open -> open.parser.parse(message)?.let { open.accept(it, "consent sheet") } }
     }
 
     private fun listenDirectly(window: Window): () -> Unit {
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val text = Telephony.Sms.Intents.getMessagesFromIntent(intent).orEmpty().joinToString("") { it.messageBody.orEmpty() }
-                window.parser.parse(text)?.let(window.codes::trySend)
+                window.parser.parse(text)?.let { window.accept(it, "sms permission") }
             }
         }
         // BROADCAST_SMS is held by the system only, so no other app can feed us a forged message.
