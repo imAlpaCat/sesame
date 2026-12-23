@@ -1,5 +1,6 @@
 package io.github.imalpacat.sesame.background
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -20,21 +21,21 @@ class SignInService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val container = (application as SesameApp).container
-        ServiceCompat.startForeground(
-            this,
-            Notifier.PROGRESS_ID,
-            container.notifier.progress(),
-            if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SHORT_SERVICE else 0
-        )
+        // Not a "short service": Android refuses to start those after a reboot, and ends them after three minutes.
+        val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
+        try {
+            ServiceCompat.startForeground(this, Notifier.PROGRESS_ID, container.notifier.progress(), type)
+        } catch (_: ForegroundServiceStartNotAllowedException) {
+            // The run goes on without us, held by the expedited job.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         scope.launch {
             container.engine.joinCurrent()
             stopSelf(startId)
         }
         return START_NOT_STICKY
     }
-
-    /** Three minutes are over. The run goes on without us. */
-    override fun onTimeout(startId: Int) = stopSelf()
 
     override fun onDestroy() = scope.cancel()
 

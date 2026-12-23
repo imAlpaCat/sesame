@@ -79,7 +79,7 @@ flowchart TB
 
 ## 后台唤醒
 
-[`BackgroundScheduler`](../../app/src/main/kotlin/io/github/imalpacat/sesame/background/Background.kt) 有三个触发点：系统发现需要登录的 Wi-Fi、失败后 15 分钟再看一次、每 2 小时一次的兜底检查。登录能保持多久由网络决定，往往是离开一阵子就失效，所以没有任何逻辑按登录时长计时。运行期间由一个短时前台服务（[`SignInService`](../../app/src/main/kotlin/io/github/imalpacat/sesame/background/SignInService.kt)）保住进程。原先只用加急任务，但内存紧张时系统会叫停加急任务并结束进程，真机上发生过。加急任务仍保留：不允许启动前台服务时由它顶替，进程被杀后由它补跑一次。
+[`BackgroundScheduler`](../../app/src/main/kotlin/io/github/imalpacat/sesame/background/Background.kt) 有三个触发点：系统发现需要登录的 Wi-Fi、失败后 15 分钟再看一次、每 2 小时一次的兜底检查。登录能保持多久由网络决定，往往是离开一阵子就失效，所以没有任何逻辑按登录时长计时。运行期间由一个前台服务（[`SignInService`](../../app/src/main/kotlin/io/github/imalpacat/sesame/background/SignInService.kt)）保住进程。原先只用加急任务，但内存紧张时系统会叫停加急任务并结束进程，真机上发生过。加急任务仍保留：不允许启动前台服务时由它顶替，进程被杀后由它补跑一次。
 
 系统的网络监听有两个不直观的特性，都在模拟器上实际遇到过：
 

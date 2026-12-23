@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Keeps the process alive between asking for a code and receiving it. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <!-- Only requested when the user picks hands-free mode, only used while a code is expected. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
 
@@ -61,7 +62,11 @@
         <service
             android:name=".background.SignInService"
             android:exported="false"
-            android:foregroundServiceType="shortService" />
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Signs in to a captive Wi-Fi: must stay alive between requesting a text-message code and receiving it." />
+        </service>
 
         <service
             android:name=".background.SignInTileService"
