@@ -3,12 +3,13 @@ package io.github.imalpacat.sesame.core.net
 import java.io.IOException
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
-import okhttp3.Dns
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -42,28 +43,38 @@ public class HttpConnectivityProbe(private val endpoints: List<HttpUrl> = DEFAUL
         data object Failed : Answer
     }
 
-    override suspend fun probe(network: BoundNetwork): ProbeResult = coroutineScope {
-        val client = OkHttpClient.Builder()
-            .socketFactory(network.socketFactory)
-            .dns(Dns { network.resolve(it) })
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .retryOnConnectionFailure(false)
-            .callTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
-            .build()
+    override suspend fun probe(network: BoundNetwork): ProbeResult {
+        val client = network.httpClient().callTimeout(timeoutMillis, TimeUnit.MILLISECONDS).build()
+        // Not children of ours: a name lookup cannot be interrupted, and we would have to sit it out.
+        val asking = CoroutineScope(Dispatchers.IO)
+        val answers = Channel<Answer>(Channel.UNLIMITED)
+        endpoints.forEach { asking.launch { answers.send(ask(client, it)) } }
         try {
-            judge(endpoints.map { async(Dispatchers.IO) { ask(client, it) } }.awaitAll())
+            val seen = mutableListOf<Answer>()
+            while (seen.size < endpoints.size && !settled(seen)) seen += answers.receive()
+            // A gateway answers from next door, so an objection would arrive about as fast as the others did.
+            withTimeoutOrNull(OBJECTION_MILLIS) { while (seen.size < endpoints.size && !redirected(seen)) seen += answers.receive() }
+            return judge(seen)
         } finally {
+            asking.cancel()
+            client.dispatcher.cancelAll()
             client.connectionPool.evictAll()
             client.dispatcher.executorService.shutdown()
         }
     }
 
+    /** Whether the answers still missing can be done without. One blocked endpoint must not cost its whole timeout. */
+    private fun settled(answers: List<Answer>) = redirected(answers) || online(answers)
+
+    private fun redirected(answers: List<Answer>) = answers.any { it is Answer.Intercepted && it.entry != null }
+
+    private fun online(answers: List<Answer>) = answers.count { it == Answer.NoContent } >= minOf(2, endpoints.size)
+
     private fun judge(answers: List<Answer>): ProbeResult {
         val intercepted = answers.filterIsInstance<Answer.Intercepted>()
         return when {
             intercepted.isNotEmpty() -> ProbeResult.Captive(intercepted.firstNotNullOfOrNull { it.entry })
-            answers.count { it == Answer.NoContent } >= minOf(2, endpoints.size) -> ProbeResult.Online
+            online(answers) -> ProbeResult.Online
             answers.all { it == Answer.Dns } -> ProbeResult.DnsFailure
             else -> ProbeResult.NoInternet
         }
@@ -88,6 +99,8 @@ public class HttpConnectivityProbe(private val endpoints: List<HttpUrl> = DEFAUL
     }
 
     public companion object {
+        private const val OBJECTION_MILLIS = 300L
+
         /** Reachable from mainland China. HTTP on purpose: a gateway can only redirect what it can read. */
         public val DEFAULT_ENDPOINTS: List<HttpUrl> = listOf(
             "http://connect.rom.miui.com/generate_204".toHttpUrl(),

@@ -30,7 +30,7 @@
 | 开机启动 | 重启后继续自动登录 | 系统自动授予 |
 | 通知 | 需要你处理时提醒 | 可以 |
 | 接收短信 | 仅限“自动填写”，仅在等待验证码的几分钟内。只识别访客验证码，其他短信直接丢弃 | 可以，改用“手动确认”，或手动输入 |
-| 唤醒锁、前台服务 | 由系统组件 WorkManager 声明，保证登录过程不被中断 | 系统自动授予 |
+| 唤醒锁、前台服务 | 登录期间运行，避免系统中途结束芝麻而收不到验证码。登录结束即停止 | 系统自动授予 |
 
 不申请定位、通讯录、读取短信历史、通知使用权和无障碍权限。
 
@@ -44,4 +44,4 @@ Sesame has no server, account, ads or analytics. Your data moves only between th
 
 **Sent to:** the sign-in page you confirmed (number and code, encrypted), and three public connectivity checks (`connect.rom.miui.com`, `connectivitycheck.gstatic.com`, `connectivitycheck.platform.hicloud.com`) without personal data.
 
-**Permissions:** network access and state, start at boot, notifications (optional), and receiving SMS (optional, only when codes are filled in automatically, active only in the minutes a code is expected; anything that is not a visitor code is dropped). WorkManager adds wake lock and foreground service. No location, contacts, SMS history, notification access or accessibility.
+**Permissions:** network access and state, start at boot, notifications (optional), and receiving SMS (optional, only when codes are filled in automatically, active only in the minutes a code is expected; anything that is not a visitor code is dropped). Wake lock and foreground service are used only while a sign-in is running, so that the system does not end the app before the code arrives. No location, contacts, SMS history, notification access or accessibility.

@@ -1,6 +1,7 @@
 package io.github.imalpacat.sesame.notify
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -31,6 +32,12 @@ class Notifier(private val base: Context) {
             )
         )
     }
+
+    /** Required while [io.github.imalpacat.sesame.background.SignInService] runs. Runs are short; most end before Android shows it. */
+    fun progress(): Notification = builder(RESULT, R.string.state_submitting)
+        .setOngoing(true)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_DEFERRED)
+        .build()
 
     fun codeArrived() = post(ATTENTION, R.string.notify_code_title, strings.getString(R.string.notify_code_text))
 
@@ -74,33 +81,38 @@ class Notifier(private val base: Context) {
         ) {
             return
         }
-        val open = PendingIntent.getActivity(
-            base,
-            0,
-            Intent(base, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
         manager.notify(
             channel,
             ID,
-            NotificationCompat.Builder(base, channel)
-                .setSmallIcon(R.drawable.ic_mark)
-                .setColor(ContextCompat.getColor(base, R.color.brand))
-                .setContentTitle(strings.getString(title))
+            builder(channel, title)
                 .setContentText(body)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-                .setContentIntent(open)
                 .setAutoCancel(true)
                 .setTimeoutAfter(if (channel == RESULT) 30 * 60_000L else 6 * 60 * 60_000L)
                 .build()
         )
     }
 
-    private companion object {
-        const val ATTENTION = "attention"
-        const val RESULT = "result"
-        const val ID = 1
-        val actionable = setOf(
+    private fun builder(channel: String, title: Int): NotificationCompat.Builder {
+        val open = PendingIntent.getActivity(
+            base,
+            0,
+            Intent(base, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        return NotificationCompat.Builder(base, channel)
+            .setSmallIcon(R.drawable.ic_mark)
+            .setColor(ContextCompat.getColor(base, R.color.brand))
+            .setContentTitle(strings.getString(title))
+            .setContentIntent(open)
+    }
+
+    companion object {
+        const val PROGRESS_ID = 2
+        private const val ATTENTION = "attention"
+        private const val RESULT = "result"
+        private const val ID = 1
+        private val actionable = setOf(
             Problem.PortalRejectedPhone,
             Problem.InviterRequired,
             Problem.SmsNotOffered,

@@ -78,6 +78,11 @@ class SignInEngine(
         run.join()
     }
 
+    /** Returns when no run is in progress. */
+    suspend fun joinCurrent() {
+        synchronized(runLock) { current }?.join()
+    }
+
     fun stop() {
         synchronized(runLock) { current }?.cancel()
     }

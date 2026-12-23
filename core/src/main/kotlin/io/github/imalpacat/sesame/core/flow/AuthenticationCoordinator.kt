@@ -196,12 +196,16 @@ public class AuthenticationCoordinator(
         }
         // Armed before the request goes out: a text can arrive within a second.
         codeSource.open(GuestCodeParser(phone.takeLast(4))).use { listener ->
-            if (decision == RequestPolicy.Decision.Allowed) {
-                requestCode(portal, phone, automatic)
-            } else {
+            val patience = if (automatic) timing.codeWaitAutomatic else timing.codeWaitUser
+            var early: GuestCode? = null
+            if (decision is RequestPolicy.Decision.UsePending) {
                 log.note("code", "waiting for the message already requested")
+                enter(AuthPhase.AwaitingCode)
+                early = nextCode(listener, minOf(patience, decision.millis))
+                if (early == null && !decision.thenAsk) throw heardNothing()
             }
-            submitUntilAccepted(portal, phone, listener, if (automatic) timing.codeWaitAutomatic else timing.codeWaitUser)
+            if (early == null) requestCode(portal, phone, automatic)
+            submitUntilAccepted(portal, phone, listener, patience, early)
         }
         return confirmOnline(network)
     }
@@ -216,7 +220,12 @@ public class AuthenticationCoordinator(
         } catch (e: PortalException) {
             when {
                 e.neverSent -> ledger.update {
-                    it.copy(codeRequests = before.codeRequests, pendingRequest = before.pendingRequest, unresolved = before.unresolved)
+                    it.copy(
+                        codeRequests = before.codeRequests,
+                        pendingRequest = before.pendingRequest,
+                        unresolved = before.unresolved,
+                        heardOut = before.heardOut
+                    )
                 }
 
                 e.problem == Problem.PortalRejectedPhone -> ledger.update { it.copy(pendingRequest = null) }
@@ -226,12 +235,20 @@ public class AuthenticationCoordinator(
         log.note("code", "requested")
     }
 
-    private suspend fun submitUntilAccepted(portal: PortalSession, phone: String, listener: CodeListener, wait: Long) {
+    private suspend fun heardNothing(): PortalException {
+        ledger.update { it.copy(heardOut = true) }
+        return PortalException(Problem.CodeTimeout)
+    }
+
+    /** [early] is a code that came in before we got here. */
+    private suspend fun submitUntilAccepted(portal: PortalSession, phone: String, listener: CodeListener, wait: Long, early: GuestCode?) {
         var problem: Problem? = null
+        var ready = early
         val tried = mutableSetOf<String>()
         while (tried.size < MAX_CODES) {
             machine.moveTo(AuthState(AuthPhase.AwaitingCode, problem))
-            val code = nextCode(listener, wait) ?: throw PortalException(Problem.CodeTimeout)
+            val code = ready ?: nextCode(listener, wait) ?: throw heardNothing()
+            ready = null
             // The same message can arrive through two channels; never submit one code twice.
             if (!tried.add(code.value)) continue
             enter(AuthPhase.VerifyingCode)

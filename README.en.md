@@ -69,7 +69,7 @@ HyperOS restricts apps from starting in the background by default. Until you cha
 
 1. **Autostart**: on
 2. **Battery saver**: No restrictions
-3. **Service texts**: allow. Needed only when codes are filled in automatically, so the system doesn’t block them
+3. **Service SMS**: allow. Needed only when codes are filled in automatically, so the system doesn’t block them
 
 ## Compatibility
 
@@ -125,7 +125,7 @@ To avoid repeated texts, automatic sign-in waits at least 15 minutes before requ
 
 <details><summary><strong>The text arrived but the code wasn’t filled in</strong></summary>
 
-On Xiaomi phones, allow service texts. See [Xiaomi phones](#xiaomi-phones). You can also type the code on the home screen.
+On Xiaomi phones, allow “Service SMS”. See [Xiaomi phones](#xiaomi-phones). You can also type the code on the home screen.
 </details>
 
 <details><summary><strong>It stopped signing in after a force stop</strong></summary>
