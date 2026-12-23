@@ -2,7 +2,10 @@ package io.github.imalpacat.sesame.core
 
 import io.github.imalpacat.sesame.core.flow.*
 import io.github.imalpacat.sesame.core.net.HttpConnectivityProbe
+import io.github.imalpacat.sesame.core.net.PortalEntry
+import io.github.imalpacat.sesame.core.net.ProbeResult
 import io.github.imalpacat.sesame.core.portal.InacPortalAdapter
+import io.github.imalpacat.sesame.core.portal.PortalException
 import io.github.imalpacat.sesame.core.portal.PortalTls
 import io.github.imalpacat.sesame.core.portal.PortalTrust
 import io.github.imalpacat.sesame.core.session.Clock
@@ -11,11 +14,22 @@ import io.github.imalpacat.sesame.core.session.Stamp
 import io.github.imalpacat.sesame.core.sms.GuestCode
 import io.github.imalpacat.sesame.core.sms.GuestCodeParser
 import io.github.imalpacat.sesame.core.state.*
+import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
+import java.net.URI
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import java.util.concurrent.atomic.AtomicInteger
 import javax.net.ssl.SSLEngine
+import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.X509ExtendedTrustManager
+import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.toList
@@ -122,9 +136,69 @@ class CoordinatorTest {
         assertEquals(Outcome.Stopped(Problem.CertificateMismatch), run(other))
     }
 
+    /** What a VPN app does when it sets a proxy for the whole phone: its answers come from some other network. */
+    private fun <T> behindVpnProxy(scheme: String, block: (hits: AtomicInteger) -> T): T {
+        val hits = AtomicInteger()
+        val before = ProxySelector.getDefault()
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { server ->
+            thread(isDaemon = true) {
+                while (true) {
+                    val client = runCatching { server.accept() }.getOrNull() ?: break
+                    hits.incrementAndGet()
+                    client.use {
+                        val asked = it.getInputStream().bufferedReader().readLine().orEmpty()
+                        val answer = if (asked.startsWith("CONNECT")) "200 OK" else "204 No Content"
+                        it.getOutputStream().write("HTTP/1.1 $answer\r\n\r\n".toByteArray())
+                    }
+                }
+            }
+            val proxy = Proxy(Proxy.Type.HTTP, InetSocketAddress(InetAddress.getLoopbackAddress(), server.localPort))
+            ProxySelector.setDefault(object : ProxySelector() {
+                override fun select(uri: URI) = listOf(if (uri.scheme == scheme) proxy else Proxy.NO_PROXY)
+                override fun connectFailed(uri: URI, address: SocketAddress, e: IOException) = Unit
+            })
+            try {
+                return block(hits)
+            } finally {
+                ProxySelector.setDefault(before)
+            }
+        }
+    }
+
+    @Test fun `a proxy set by a VPN does not make a captive wifi look online`() = behindVpnProxy("http") { hits ->
+        val seen = runBlocking { HttpConnectivityProbe(portal.probeEndpoints).probe(portal.network()) }
+        assertTrue("$seen", seen is ProbeResult.Captive)
+        assertEquals(0, hits.get())
+    }
+
+    @Test fun `a proxy set by a VPN does not get between us and the portal`() = behindVpnProxy("https") { hits ->
+        portal.onSms = { inbox.deliver(textMessage()) }
+        assertEquals(Outcome.SignedIn, run())
+        assertEquals(0, hits.get())
+    }
+
+    @Test fun `a handshake that is cut off is not a changed page`() {
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { server ->
+            thread(isDaemon = true) {
+                while (true) {
+                    // Hears the greeting out, then hangs up: a clean end, which TLS reports as a failed handshake.
+                    val client = runCatching { server.accept() }.getOrNull() ?: break
+                    client.use { it.getInputStream().read(ByteArray(8192)) }
+                }
+            }
+            val entry = PortalEntry(portal.entry.url.newBuilder().port(server.localPort).build())
+            val failure = assertThrows(PortalException::class.java) {
+                runBlocking { InacPortalAdapter(portal.tls).open(portal.network(), entry, trust) }
+            }
+            assertTrue("${failure.cause}", failure.cause is SSLHandshakeException)
+            assertEquals(Problem.PortalUnreachable, failure.problem)
+            assertTrue(failure.neverSent)
+        }
+    }
+
     @Test fun `does not hand credentials to a gateway outside the operator domain`() {
         portal.gatewayHost = "login.elsewhere.example"
-        assertEquals(Outcome.Stopped(Problem.CertificateMismatch), run())
+        assertEquals(Outcome.Stopped(Problem.PortalUnsupported), run())
         assertEquals(0, portal.smsRequests.get())
     }
 
@@ -154,6 +228,19 @@ class CoordinatorTest {
         inbox.queued += textMessage()
         assertEquals(Outcome.SignedIn, run())
         assertEquals(1, portal.smsRequests.get())
+    }
+
+    @Test fun `a message that came while the process was dead is not waited for`() {
+        store.ledger = RequestPolicy.recordRequest(Ledger(), now, automatic = true)
+        now = now.copy(elapsedMillis = now.elapsedMillis + 59_800)
+        portal.onSms = { inbox.deliver(textMessage()) }
+        assertEquals(Outcome.SignedIn, run())
+        assertEquals(1, portal.smsRequests.get())
+    }
+
+    @Test fun `a run that listened to the end says so`() {
+        runBlocking { coordinator(codeWait = 20).run(portal.network(), profile, Trigger.Automatic) }
+        assertTrue(store.ledger.heardOut)
     }
 
     @Test fun `automatic runs are rate limited`() {

@@ -7,6 +7,8 @@ import io.github.imalpacat.sesame.core.state.Problem
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 
 /** Knows one vendor's sign-in protocol. Supporting another portal means adding another adapter. */
 public interface PortalAdapter {
@@ -33,6 +35,7 @@ public class PortalException(public val problem: Problem, public val portalMessa
     Exception(problem.name, cause) {
     /** True when the failure happened before the request can have left the phone. */
     public val neverSent: Boolean
-        get() = problem == Problem.CertificateMismatch || cause is ConnectException || cause is UnknownHostException ||
+        get() = problem == Problem.CertificateMismatch || cause is SSLHandshakeException || cause is SSLPeerUnverifiedException ||
+            cause is ConnectException || cause is UnknownHostException ||
             cause is NoRouteToHostException
 }

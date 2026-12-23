@@ -1,6 +1,7 @@
 package io.github.imalpacat.sesame.core.portal
 
 import io.github.imalpacat.sesame.core.net.BoundNetwork
+import io.github.imalpacat.sesame.core.net.httpClient
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.KeyStore
@@ -77,13 +78,7 @@ public class PortalTls(private val platformTrust: X509TrustManager = platformTru
     internal fun standardClient(network: BoundNetwork): OkHttpClient =
         baseClient(network).sslSocketFactory(contextFor(platformTrust).socketFactory, platformTrust).build()
 
-    private fun baseClient(network: BoundNetwork) = OkHttpClient.Builder()
-        .socketFactory(network.socketFactory)
-        .dns(Dns { network.resolve(it) })
-        .followRedirects(false)
-        .followSslRedirects(false)
-        // A silently retried POST could send a second SMS.
-        .retryOnConnectionFailure(false)
+    private fun baseClient(network: BoundNetwork) = network.httpClient()
         .connectTimeout(CONNECT_TIMEOUT_MILLIS.toLong(), TimeUnit.MILLISECONDS)
         .callTimeout(20, TimeUnit.SECONDS)
 

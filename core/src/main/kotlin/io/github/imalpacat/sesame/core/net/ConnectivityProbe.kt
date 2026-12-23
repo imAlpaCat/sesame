@@ -8,7 +8,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runInterruptible
-import okhttp3.Dns
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -43,14 +42,7 @@ public class HttpConnectivityProbe(private val endpoints: List<HttpUrl> = DEFAUL
     }
 
     override suspend fun probe(network: BoundNetwork): ProbeResult = coroutineScope {
-        val client = OkHttpClient.Builder()
-            .socketFactory(network.socketFactory)
-            .dns(Dns { network.resolve(it) })
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .retryOnConnectionFailure(false)
-            .callTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
-            .build()
+        val client = network.httpClient().callTimeout(timeoutMillis, TimeUnit.MILLISECONDS).build()
         try {
             judge(endpoints.map { async(Dispatchers.IO) { ask(client, it) } }.awaitAll())
         } finally {

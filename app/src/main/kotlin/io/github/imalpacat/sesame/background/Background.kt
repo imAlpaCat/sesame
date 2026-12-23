@@ -1,5 +1,6 @@
 package io.github.imalpacat.sesame.background
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -53,8 +54,17 @@ class BackgroundScheduler(private val context: Context) {
         work.cancelUniqueWork(NEXT)
     }
 
-    /** An expedited job that lasts as long as the run in progress, so the process stays awake and unfrozen. */
+    /**
+     * Keeps the process alive and unfrozen for the run in progress. The service does the work: under memory
+     * pressure Android stops even expedited jobs and kills us between asking for a code and receiving it. The
+     * job covers the cases in which no service may be started, and redoes a run that died with its process.
+     */
     fun holdAwake() {
+        try {
+            context.startForegroundService(Intent(context, SignInService::class.java))
+        } catch (_: ForegroundServiceStartNotAllowedException) {
+            // In the background and not exempt from battery optimisation.
+        }
         work.enqueueUniqueWork(
             HOLD,
             // An older one may be on its way out; it only waits, so replacing it costs nothing.

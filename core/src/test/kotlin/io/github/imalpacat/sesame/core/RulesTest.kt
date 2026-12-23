@@ -79,11 +79,22 @@ class RulesTest {
         assertEquals("after reboot with clock set back", null, start.ageAt(Stamp(5, 10, 4)))
     }
 
+    @Test fun `a run that was cut short may ask once more, not forever`() {
+        fun t(minutes: Long) = Stamp(1_000_000_000 + minutes * 60_000, 1_000_000 + minutes * 60_000, 1)
+        val cut = RequestPolicy.recordRequest(Ledger(), t(0), true)
+        assertEquals(RequestPolicy.Decision.UsePending(60_000, thenAsk = true), RequestPolicy.decide(cut, t(0), true))
+        assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(cut, t(1), true))
+        assertEquals("the usual interval, not six hours", RequestPolicy.Decision.Wait(4 * 60_000), RequestPolicy.decide(cut, t(11), true))
+        assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(cut, t(16), true))
+        val again = RequestPolicy.recordRequest(cut, t(1), true)
+        assertEquals(RequestPolicy.Decision.UsePending(8 * 60_000, thenAsk = false), RequestPolicy.decide(again, t(3), true))
+    }
+
     @Test fun `request policy`() {
         fun t(minutes: Long) = Stamp(minutes * 60_000, minutes * 60_000, 1)
-        val once = RequestPolicy.recordRequest(Ledger(), t(0), true)
+        val once = RequestPolicy.recordRequest(Ledger(), t(0), true).copy(heardOut = true)
         assertEquals(RequestPolicy.Decision.Allowed, RequestPolicy.decide(Ledger(), t(0), true))
-        assertEquals(RequestPolicy.Decision.UsePending, RequestPolicy.decide(once, t(9), true))
+        assertEquals(RequestPolicy.Decision.UsePending(60_000, thenAsk = false), RequestPolicy.decide(once, t(9), true))
         assertEquals(RequestPolicy.Decision.Wait((6 * 60 - 11) * 60_000L), RequestPolicy.decide(once, t(11), true))
         val worked = once.copy(pendingRequest = null, unresolved = false)
         assertEquals(RequestPolicy.Decision.Wait(4 * 60_000), RequestPolicy.decide(worked, t(11), true))

@@ -28,7 +28,7 @@ public class AuthStateMachine(initial: AuthState = AuthState(NotConfigured)) {
         private val predecessors: Map<AuthPhase, Set<AuthPhase>> = mapOf(
             DiscoveringPortal to setOf(SignInRequired),
             PreparingForm to setOf(DiscoveringPortal),
-            RequestingCode to setOf(PreparingForm),
+            RequestingCode to setOf(PreparingForm, AwaitingCode),
             AwaitingCode to setOf(PreparingForm, RequestingCode, Submitting),
             VerifyingCode to setOf(AwaitingCode),
             Submitting to setOf(VerifyingCode),

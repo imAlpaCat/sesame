@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Keeps the process alive between asking for a code and receiving it. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- Only requested when the user picks hands-free mode, only used while a code is expected. -->
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
 
@@ -55,6 +57,11 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".background.SignInService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
         <service
             android:name=".background.SignInTileService"

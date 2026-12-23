@@ -6,7 +6,8 @@ import io.github.imalpacat.sesame.core.privacy.Redactor
 import io.github.imalpacat.sesame.core.sms.GuestCode
 import io.github.imalpacat.sesame.core.state.Problem
 import java.io.IOException
-import javax.net.ssl.SSLHandshakeException
+import java.security.cert.CertificateException
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -47,7 +48,7 @@ public class InacPortalAdapter(private val tls: PortalTls) : PortalAdapter {
 
         val gateway = config.setting.domain.toHttpUrlOrNull()
             ?.takeIf { it.isHttps && (it.host == entry.url.host || trust.covers(it.host)) }
-            ?: throw PortalException(Problem.CertificateMismatch)
+            ?: throw PortalException(Problem.PortalUnsupported)
         return Session(site, config.setting, gateway, query, tenant)
     }
 
@@ -103,7 +104,7 @@ public class InacPortalAdapter(private val tls: PortalTls) : PortalAdapter {
                 if (url.encodedPath == LOGIN_PAGE) return url
                 val next = execute(Request.Builder().url(url).build()) { it.redirectFrom(url) }
                     ?: throw PortalException(Problem.PortalUnsupported)
-                if (!isKnown(next.host)) throw PortalException(Problem.CertificateMismatch)
+                if (!isKnown(next.host)) throw PortalException(Problem.PortalUnsupported)
                 url = next
             }
             throw PortalException(Problem.PortalUnsupported)
@@ -171,10 +172,11 @@ public class InacPortalAdapter(private val tls: PortalTls) : PortalAdapter {
             }
             return try {
                 runInterruptible(Dispatchers.IO) { client.newCall(target).execute().use(read) }
-            } catch (e: SSLPeerUnverifiedException) {
-                throw PortalException(Problem.CertificateMismatch, cause = e)
-            } catch (e: SSLHandshakeException) {
-                throw PortalException(Problem.CertificateMismatch, cause = e)
+            } catch (e: SSLException) {
+                currentCoroutineContext().ensureActive()
+                // Confirming again only helps when the page itself shows another certificate. A handshake that was
+                // merely cut off must not claim that, or the user confirms the same page forever.
+                throw PortalException(if (toEntry && e.isAboutCertificate()) Problem.CertificateMismatch else Problem.PortalUnreachable, cause = e)
             } catch (e: IOException) {
                 // An interrupted call also surfaces as an IOException; cancellation must stay cancellation.
                 currentCoroutineContext().ensureActive()
@@ -182,6 +184,9 @@ public class InacPortalAdapter(private val tls: PortalTls) : PortalAdapter {
             }
         }
     }
+
+    private fun SSLException.isAboutCertificate() =
+        this is SSLPeerUnverifiedException || generateSequence<Throwable>(this) { it.cause }.any { it is CertificateException }
 
     private fun okhttp3.Response.redirectFrom(base: HttpUrl): HttpUrl? = if (isRedirect) header("Location")?.let(base::resolve) else null
 
