@@ -33,6 +33,8 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.toList
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Test
@@ -162,6 +164,30 @@ class CoordinatorTest {
             } finally {
                 ProxySelector.setDefault(before)
             }
+        }
+    }
+
+    /** An endpoint that takes the connection and then says nothing, like a blocked one. */
+    private fun <T> withSilentEndpoint(block: (HttpUrl) -> T): T =
+        ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { block("http://127.0.0.1:${it.localPort}/".toHttpUrl()) }
+
+    @Test fun `one blocked endpoint does not hold up the answer`() = withSilentEndpoint { silent ->
+        fun timed(expected: (ProbeResult) -> Boolean) {
+            val began = System.nanoTime()
+            val seen = runBlocking { HttpConnectivityProbe(portal.probeEndpoints + silent).probe(portal.network()) }
+            assertTrue("$seen", expected(seen))
+            assertTrue("took ${(System.nanoTime() - began) / 1_000_000} ms", System.nanoTime() - began < 2_000_000_000)
+        }
+        timed { it is ProbeResult.Captive && it.entry != null }
+        portal.online = true
+        timed { it == ProbeResult.Online }
+    }
+
+    @Test fun `one interception outweighs two endpoints that are let through`() {
+        MockPortal().use { open ->
+            open.online = true
+            val mixed = open.probeEndpoints + portal.probeEndpoints.first()
+            assertTrue(runBlocking { HttpConnectivityProbe(mixed).probe(portal.network()) } is ProbeResult.Captive)
         }
     }
 

@@ -135,7 +135,7 @@
     <string name="background_autostart_body">Lets Sesame start in the background</string>
     <string name="background_battery">Battery saver</string>
     <string name="background_battery_body">Choose “No restrictions”</string>
-    <string name="background_sms">Service texts</string>
+    <string name="background_sms">Service SMS</string>
     <string name="background_sms_body">Keeps the system from blocking codes</string>
     <string name="background_force_stop">After a force stop, open Sesame again to resume automatic sign-in</string>
     <string name="history_empty">No history</string>
